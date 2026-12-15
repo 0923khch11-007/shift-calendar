@@ -111,10 +111,12 @@
             align-items: center;
             gap: 4px;
         }
-        .nav-btn:hover {
-            background-color: #f8fafc;
-            border-color: var(--primary-light);
-            color: var(--primary);
+        @media (hover: hover) {
+            .nav-btn:hover {
+                background-color: #f8fafc;
+                border-color: var(--primary-light);
+                color: var(--primary);
+            }
         }
         .util-btn {
             background-color: var(--primary-soft);
@@ -130,19 +132,23 @@
             align-items: center;
             gap: 5px;
         }
-        .util-btn:hover {
-            background-color: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
+        @media (hover: hover) {
+            .util-btn:hover {
+                background-color: var(--primary);
+                color: #ffffff;
+                border-color: var(--primary);
+            }
         }
         .util-btn.secondary {
             background-color: #f8fafc;
             border-color: #cbd5e1;
             color: #334155;
         }
-        .util-btn.secondary:hover {
-            background-color: #e2e8f0;
-            color: #0f172a;
+        @media (hover: hover) {
+            .util-btn.secondary:hover {
+                background-color: #e2e8f0;
+                color: #0f172a;
+            }
         }
 
         /* 월 네비게이션 + 빠른 연월 선택 팝오버 */
@@ -173,10 +179,12 @@
             gap: 6px;
             transition: all 0.15s;
         }
-        .month-picker-trigger:hover {
-            border-color: var(--primary-light);
-            background: var(--primary-soft);
-            color: var(--primary);
+        @media (hover: hover) {
+            .month-picker-trigger:hover {
+                border-color: var(--primary-light);
+                background: var(--primary-soft);
+                color: var(--primary);
+            }
         }
         .month-picker-popover {
             display: none;
@@ -211,9 +219,11 @@
             cursor: pointer;
             font-weight: 800;
         }
-        .picker-year-btn:hover {
-            background: var(--primary-soft);
-            color: var(--primary);
+        @media (hover: hover) {
+            .picker-year-btn:hover {
+                background: var(--primary-soft);
+                color: var(--primary);
+            }
         }
         .picker-months-grid {
             display: grid;
@@ -230,9 +240,11 @@
             cursor: pointer;
             color: #334155;
         }
-        .picker-month-btn:hover {
-            background: var(--primary-soft);
-            color: var(--primary);
+        @media (hover: hover) {
+            .picker-month-btn:hover {
+                background: var(--primary-soft);
+                color: var(--primary);
+            }
         }
         .picker-month-btn.current {
             background: var(--primary);
@@ -251,9 +263,11 @@
             cursor: pointer;
             transition: all 0.18s;
         }
-        .today-btn:hover {
-            background-color: var(--today-color);
-            color: white;
+        @media (hover: hover) {
+            .today-btn:hover {
+                background-color: var(--today-color);
+                color: white;
+            }
         }
 
         /* 컨트롤 바 */
@@ -300,9 +314,11 @@
             align-items: center;
             gap: 5px;
         }
-        .mode-btn:hover {
-            border-color: var(--primary-light);
-            color: var(--primary);
+        @media (hover: hover) {
+            .mode-btn:hover {
+                border-color: var(--primary-light);
+                color: var(--primary);
+            }
         }
         .mode-btn.active[data-mode="BOTH"] {
             background: linear-gradient(135deg, #4338ca 0%, #7e22ce 100%);
@@ -359,9 +375,11 @@
             cursor: pointer;
             transition: all 0.18s;
         }
-        .filter-btn:hover {
-            border-color: var(--primary-light);
-            color: var(--primary);
+        @media (hover: hover) {
+            .filter-btn:hover {
+                border-color: var(--primary-light);
+                color: var(--primary);
+            }
         }
         .filter-btn.active {
             background-color: var(--primary);
@@ -384,9 +402,11 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .pin-btn:hover {
-            border-color: #f59e0b;
-            color: #b45309;
+        @media (hover: hover) {
+            .pin-btn:hover {
+                border-color: #f59e0b;
+                color: #b45309;
+            }
         }
         .pin-btn.active {
             background-color: #fef3c7;
@@ -655,8 +675,10 @@
             font-weight: 800;
             color: #0f172a;
         }
-        .all-teams-table tr:hover td {
-            background-color: #f1f5f9;
+        @media (hover: hover) {
+            .all-teams-table tr:hover td {
+                background-color: #f1f5f9;
+            }
         }
         .team-pill {
             display: inline-block;
@@ -700,10 +722,12 @@
             min-height: 126px; padding: 7px; display: flex; flex-direction: column;
             transition: all 0.18s; cursor: pointer; position: relative;
         }
-        .day-cell:hover {
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
-            border-color: var(--primary-light);
-            transform: translateY(-1px);
+        @media (hover: hover) {
+            .day-cell:hover {
+                box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+                border-color: var(--primary-light);
+                transform: translateY(-1px);
+            }
         }
         .day-cell.other-month { background: #f8fafc; opacity: 0.45; }
 
@@ -849,6 +873,7 @@
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(15, 23, 42, 0.5);
+            -webkit-backdrop-filter: blur(2px);
             backdrop-filter: blur(2px);
             justify-content: center;
             align-items: center;
@@ -1070,6 +1095,12 @@
             .month-bar .nav-btn { min-width: 44px; min-height: 40px; justify-content: center; padding: 6px 12px; }
             h1 { font-size: 18px; }
             .memo-badge { font-size: 9px; padding: 2px; }
+        }
+
+        /* 휴대폰·터치 기기: 입력칸 글자 16px 이상 (아이폰은 더 작으면 누를 때 화면이 확대됨) */
+        @media (max-width: 768px), (pointer: coarse) {
+            .hour-unit-select, .wage-input, .modal-textarea { font-size: 16px; }
+            .wage-input { width: 120px; }
         }
 
         /* 휴대폰: 달력을 좌우로 밀어 달 넘기기 */
