@@ -1677,6 +1677,9 @@
     // 휴일 기준
     //  - 법정: 공휴일에 관한 법률, 관공서의 공휴일에 관한 규정 제2조·제3조
     //  - 단협: 2025년 단체협약 제48조 제3호~제7호 (국공휴일·노동절·회사창립일·노조창립일·선거일, 휴일 중복 시 익일 대체)
+    //  - 대체휴무 기준(회사 확인): 국공휴일이 토·일과 겹치면 대체. 설·추석은 '당일'이 토·일과 겹칠 때만 대체
+    //    (연휴 전날·다음날이 토요일이면 대체 없음 / 일요일이면 법정 대체공휴일만 반영)
+    //  - 매월 첫째 토요일 특근은 3조 3교대 부서 약속 근무를 보기 쉽게 표시한 것 → 휴일 판단상 토요일(주말)
     // ---------------------------------------------------------
     const COMPANY_DAY = '10-28';   // 회사창립일
     const UNION_DAY = '07-23';     // 노조창립일 (7월 23일)
@@ -1690,7 +1693,7 @@
     function getHolidaysForYear(year) {
         if (holidaysCache[year]) return holidaysCache[year];
 
-        // legal: 법정 대체공휴일 적용 요일 ('WEEKEND' 토·일 / 'SUN' 일요일만 / 'NONE' 미적용)
+        // legal: 법정 대체공휴일 적용 요일 ('WEEKEND' 토·일 / 'SUN' 일요일만 / 'SUN_ONLY' 일요일만·토요일은 대체 없음 / 'NONE' 미적용)
         const list = [];
         const add = (md, name, legal) => list.push({ date: `${year}-${md}`, name, legal });
         add('01-01', '신정', 'NONE');
@@ -1707,9 +1710,10 @@
         if (UNION_DAY) add(UNION_DAY, '노조창립일', 'NONE');
         const lunar = LUNAR_DAYS[year];
         if (lunar) {
-            ['설연휴', '설날', '설연휴'].forEach((n, i) => add(lunar.seol[i], n, 'SUN'));
+            // 설·추석: 당일('SUN')은 토·일 모두 대체, 연휴 전날·다음날('SUN_ONLY')은 토요일이면 대체 없음
+            ['설연휴', '설날', '설연휴'].forEach((n, i) => add(lunar.seol[i], n, i === 1 ? 'SUN' : 'SUN_ONLY'));
             add(lunar.buddha, '부처님오신날', 'WEEKEND');
-            ['추석연휴', '추석', '추석연휴'].forEach((n, i) => add(lunar.chuseok[i], n, 'SUN'));
+            ['추석연휴', '추석', '추석연휴'].forEach((n, i) => add(lunar.chuseok[i], n, i === 1 ? 'SUN' : 'SUN_ONLY'));
         }
         for (const [d, name] of Object.entries(ELECTION_DAYS)) {
             if (d.startsWith(`${year}-`)) list.push({ date: d, name, legal: 'NONE' });
@@ -1726,7 +1730,8 @@
             const overlapsHoliday = Boolean(map[h.date]);
             map[h.date] = overlapsHoliday ? `${map[h.date]}·${h.name}` : h.name;
             if (day === 0 || day === 6) {
-                const isLegal = h.legal === 'WEEKEND' || (h.legal === 'SUN' && day === 0);
+                if (h.legal === 'SUN_ONLY' && day === 6) continue;   // 설·추석 연휴 전날·다음날이 토요일 → 대체 없음
+                const isLegal = h.legal === 'WEEKEND' || ((h.legal === 'SUN' || h.legal === 'SUN_ONLY') && day === 0);
                 (isLegal ? legalSubs : cbaSubs).push(h);
             } else if (overlapsHoliday) {
                 legalSubs.push(h);   // 평일에 공휴일끼리 겹친 경우 (예: 2028-10-03 개천절·추석)
