@@ -768,6 +768,10 @@
             color: #0f766e;
             background: #ccfbf1;
         }
+        .holiday-name.work {
+            color: #ffffff;
+            background: #dc2626;
+        }
         .date-number { font-size: 15px; font-weight: 800; color: #1e293b; }
         .date-number.sun { color: #dc2626; }
         .date-number.sat { color: #2563eb; }
@@ -978,6 +982,17 @@
             border-color: var(--off-border);
             background: var(--off-bg);
             color: var(--off-text);
+            font-weight: 900;
+        }
+        .rest-chip[data-rest="reset"] {
+            grid-column: 1 / -1;
+            font-size: 12px;
+            padding: 6px;
+        }
+        .rest-chip[data-rest="reset"].active {
+            border-color: #64748b;
+            background: #f1f5f9;
+            color: #1e293b;
             font-weight: 900;
         }
         .modal-textarea {
@@ -1382,7 +1397,7 @@
     </div>
 
     <div class="footer">
-        <span>* 날짜 칸을 클릭하면 연차·특근·노조회의 등 일정 메모를 기록하고, 공휴일 특근을 휴무로 바꿀 수 있습니다.</span>
+        <span>* 날짜 칸을 클릭하면 연차·특근·노조회의 등 일정 메모를 기록하고, 공휴일 특근 ↔ 휴무를 하루씩 바꿀 수 있습니다.</span>
         <span class="footer-author">제작: 노사대책국장 김현철</span>
     </div>
 </div>
@@ -1470,6 +1485,7 @@
             <div class="rest-choice-row" id="restChoiceRow">
                 <button type="button" class="rest-chip" data-rest="work">⚡ 특근 (출근·1.5배)</button>
                 <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무 (쉬는 부서)</button>
+                <button type="button" class="rest-chip hidden" data-rest="reset" id="restResetChip">↺ 원래대로 (달력 기본값)</button>
             </div>
         </div>
         <div class="memo-cat-row" id="memoCatRow">
@@ -1628,7 +1644,7 @@
     let selectedDateStr = '';
     let selectedMemoCat = 'general';
 
-    // 특근 → 휴무 지정일 (명절 등에 쉬는 부서용, 날짜별 저장)
+    // 날짜별 근무 지정 ('off' = 특근 → 휴무, 'work' = 휴무 → 특근 / 3조 3교대가 쉬는 공휴일), 날짜별 저장
     const REST_KEY = 'cosmo_unified_restDays';
     let restDays = {};
     try { restDays = JSON.parse(localStorage.getItem(REST_KEY)) || {}; } catch (e) { restDays = {}; }
@@ -1680,6 +1696,7 @@
     //  - 대체휴무 기준(회사 확인): 국공휴일이 토·일과 겹치면 대체. 설·추석은 '당일'이 토·일과 겹칠 때만 대체
     //    (연휴 전날·다음날이 토요일이면 대체 없음 / 일요일이면 법정 대체공휴일만 반영)
     //  - 매월 첫째 토요일 특근은 3조 3교대 부서 약속 근무를 보기 쉽게 표시한 것 → 휴일 판단상 토요일(주말)
+    //  - 설·추석 당일이 일요일이면 3조 3교대도 특근 (예: 2027-02-07 설날)
     // ---------------------------------------------------------
     const COMPANY_DAY = '10-28';   // 회사창립일
     const UNION_DAY = '07-23';     // 노조창립일 (7월 23일)
@@ -1763,14 +1780,22 @@
         return ((diffWeeks % 3) + 3) % 3;
     }
 
-    // restOverride: 메모 창 미리보기용 (true=휴무 지정, false=특근 유지, 생략=저장된 설정)
-    function getDayAllInfo(date, restOverride) {
+    // 설·추석 당일인지 (예: '설날', '추석', '개천절·추석')
+    function isMainFestivalDay(name) {
+        return Boolean(name) && name.split('·').some(n => n === '설날' || n === '추석');
+    }
+
+    // choiceOverride: 메모 창 미리보기용 ('off'=휴무 지정, 'work'=특근 지정, ''=기본, 생략=저장된 설정)
+    function getDayAllInfo(date, choiceOverride) {
         const year = date.getFullYear();
         const holidays = getHolidaysForYear(year);
         const dayOfWeek = date.getDay();
         const dateStr = formatDateStr(date);
         const holidayName = holidays[dateStr];
-        const wantRest = (restOverride === undefined) ? Boolean(restDays[dateStr]) : restOverride;
+        const saved = restDays[dateStr];
+        const choice = (choiceOverride === undefined) ? (saved === true ? 'off' : (saved || '')) : choiceOverride;
+        const wantRest = (choice === 'off');
+        const wantWork = (choice === 'work');
 
         // 3조 3교대
         const weekIndex3 = getWeekIndex3(date);
@@ -1783,13 +1808,20 @@
         } else if (dayOfWeek === 6 || dayOfWeek === 0) {
             isOff3 = true;
         }
+        if (dayOfWeek === 0 && isMainFestivalDay(holidayName)) {   // 설·추석 당일이 일요일 → 3조도 특근
+            isOff3 = false;
+        }
         if (holidayName && !isOff3) {
             isOt3 = true;
         }
         const baseOt3 = isOt3;
+        const canWork3 = isOff3 && Boolean(holidayName);   // 3조가 쉬는 공휴일은 특근으로 지정 가능
         if (wantRest && isOt3) {   // 특근 → 휴무 지정
             isOt3 = false;
             isOff3 = true;
+        } else if (wantWork && canWork3) {   // 휴무 → 특근 지정
+            isOff3 = false;
+            isOt3 = true;
         }
 
         const shifts3 = {};
@@ -1826,9 +1858,10 @@
             };
         });
 
-        const canRest = baseOt3 || baseOt4;      // 특근이 있는 날만 휴무로 바꿀 수 있음
+        const canRest = baseOt3 || baseOt4 || canWork3;   // 특근이 있거나 3조가 쉬는 공휴일만 바꿀 수 있음
         const isRest = canRest && wantRest;
-        return { dayOfWeek, dateStr, holidayName, canRest, isRest, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
+        const isWork = wantWork && canWork3;
+        return { dayOfWeek, dateStr, holidayName, canRest, isRest, isWork, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
     }
 
     // =========================================================
@@ -2235,7 +2268,7 @@
             if (currentTeam === 'ALL') {
                 titleEl.innerHTML = `📊 ${year}년 ${month + 1}월 3조 3교대 자동 집계 <span class="team-tag">A·B·C조 전체 비교</span>`;
                 bodyEl.innerHTML = buildTeamTableHtml(stats3, TEAMS_3, true) +
-                    `<div class="summary-footnote">* 3조 3교대(단협 반영): 매월 첫째 토요일 특근 + 평일 공휴일·회사창립일·노조창립일·대체휴일(단협 제48조) 특근 1.5배 산정</div>`;
+                    `<div class="summary-footnote">* 3조 3교대(단협 반영): 매월 첫째 토요일 특근 + 평일 공휴일·회사창립일·노조창립일·대체휴일(단협 제48조)·일요일인 설·추석 당일 특근 1.5배 산정</div>`;
             } else {
                 const s = stats3[currentTeam];
                 titleEl.innerHTML = `📊 ${year}년 ${month + 1}월 3조 3교대 자동 집계 <span class="team-tag">${currentTeam}조 기준</span>`;
@@ -2326,6 +2359,11 @@
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
                 `<div class="summary-footnote" style="color:#0f766e;">🏖️ 특근 → 휴무로 바꾼 날 ${restInMonth}일 반영 (날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
         }
+        const workInMonth = countWorkDays(`${year}-${String(month + 1).padStart(2, '0')}-`);
+        if (workInMonth > 0) {
+            document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
+                `<div class="summary-footnote" style="color:#b91c1c;">⚡ 휴무 → 특근으로 바꾼 날 ${workInMonth}일 반영 (3조 3교대 · 날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
+        }
 
         const firstDay = new Date(year, month, 1).getDay();
         const totalDays = new Date(year, month + 1, 0).getDate();
@@ -2351,6 +2389,9 @@
     // prefix('2026-02-' 또는 '2026-')로 시작하는 날짜 중 실제로 특근 → 휴무가 적용된 날 수
     function countRestDays(prefix) {
         return Object.keys(restDays).filter(d => d.startsWith(prefix) && getDayAllInfo(parseDateStr(d)).isRest).length;
+    }
+    function countWorkDays(prefix) {
+        return Object.keys(restDays).filter(d => d.startsWith(prefix) && getDayAllInfo(parseDateStr(d)).isWork).length;
     }
 
     function getShiftText(shiftData) {
@@ -2390,7 +2431,7 @@
     }
 
     function createDayCell(date, isOtherMonth, todayStr) {
-        const { dayOfWeek, dateStr, holidayName, isRest, s3, s4 } = getDayAllInfo(date);
+        const { dayOfWeek, dateStr, holidayName, isRest, isWork, s3, s4 } = getDayAllInfo(date);
         const isToday = (dateStr === todayStr);
 
         const cell = document.createElement('div');
@@ -2403,6 +2444,8 @@
         let dateHtml = `<div class="date-header">`;
         if (isRest) {
             dateHtml += `<span class="holiday-name rest" title="특근 → 휴무 지정">🏖️ ${holidayName || '휴무지정'}</span>`;
+        } else if (isWork) {
+            dateHtml += `<span class="holiday-name work" title="휴무 → 특근 지정 (3조 3교대)">⚡ ${holidayName}</span>`;
         } else if (holidayName) {
             dateHtml += `<span class="holiday-name">${holidayName}</span>`;
         } else {
@@ -2578,8 +2621,8 @@
     // ---------------------------------------------------------
     const restSetting = document.getElementById('restSetting');
     let modalDateObj = null;
-    let modalRestInitial = false;   // 창을 열 때의 휴무 지정 여부
-    let modalRestChoice = false;    // 지금 선택한 값 (true = 휴무)
+    let modalRestInitial = '';   // 창을 열 때 저장돼 있던 지정 ('' 기본 / 'off' 휴무 / 'work' 특근)
+    let modalRestChoice = '';    // 지금 선택한 값
 
     function formatTeamList(teams, shiftsObj) {
         return teams.map(t => {
@@ -2590,26 +2633,40 @@
 
     function renderModalPreview() {
         const { s3, s4 } = getDayAllInfo(modalDateObj, modalRestChoice);
+        const off3 = s3.shifts[TEAMS_3[0]].isOff;   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
         modalSchedulePreview.innerHTML = `
             <div><strong>🔵 3조 3교대:</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>
             <div><strong>🟣 4조 3교대:</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>
         `;
+        // 날짜별 지정이 있거나 바꾸는 중일 때만 '원래대로' 버튼 표시
+        const showReset = modalRestInitial !== '' || modalRestChoice !== '';
+        document.getElementById('restResetChip').classList.toggle('hidden', !showReset);
         document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
-            chip.classList.toggle('active', (chip.getAttribute('data-rest') === 'off') === modalRestChoice);
+            const key = chip.getAttribute('data-rest');
+            let on;
+            if (key === 'reset') on = (modalRestChoice === '');
+            else if (showReset && modalRestChoice === '') on = false;
+            else on = (key === 'off') === off3;
+            chip.classList.toggle('active', on);
         });
     }
 
     document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
         chip.addEventListener('click', () => {
-            modalRestChoice = (chip.getAttribute('data-rest') === 'off');
+            const key = chip.getAttribute('data-rest');
+            modalRestChoice = (key === 'reset') ? '' : key;   // 'work' / 'off' / '' (원래대로)
             renderModalPreview();
         });
     });
 
     function commitRestChoice() {
-        if (restSetting.classList.contains('hidden') || modalRestChoice === modalRestInitial) return;
-        // 선택한 날짜 하루에만 적용
-        if (modalRestChoice) restDays[selectedDateStr] = 'off';
+        if (restSetting.classList.contains('hidden')) return;
+        // 선택 결과가 달력 기본값과 같으면 지정을 지움 (선택한 날짜 하루에만 적용)
+        const sig = (info) => JSON.stringify([info.s3.shifts, info.s4.shifts]);
+        const same = sig(getDayAllInfo(modalDateObj, '')) === sig(getDayAllInfo(modalDateObj, modalRestChoice));
+        const next = same ? '' : modalRestChoice;
+        if (next === modalRestInitial) return;
+        if (next) restDays[selectedDateStr] = next;
         else delete restDays[selectedDateStr];
         saveRestDays();
     }
@@ -2617,7 +2674,7 @@
     function openMemoModal(dateObj, dateStr, existingMemoObj) {
         selectedDateStr = dateStr;
         modalDateObj = dateObj;
-        const { holidayName, canRest, isRest } = getDayAllInfo(dateObj);
+        const { holidayName, canRest } = getDayAllInfo(dateObj);
         const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
         const dowText = dayNames[dateObj.getDay()];
 
@@ -2625,8 +2682,9 @@
 
         // 특근이 있는 날만 특근/휴무 선택 표시
         restSetting.classList.toggle('hidden', !canRest);
-        modalRestInitial = isRest;
-        modalRestChoice = isRest;
+        const savedChoice = restDays[dateStr];
+        modalRestInitial = savedChoice === true ? 'off' : (savedChoice === 'off' || savedChoice === 'work' ? savedChoice : '');
+        modalRestChoice = modalRestInitial;
         renderModalPreview();
 
         selectedMemoCat = (existingMemoObj && existingMemoObj.cat) ? existingMemoObj.cat : 'general';
@@ -2750,7 +2808,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}</div>
+            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}${countWorkDays(`${year}-`) ? ` · ⚡ 휴무 → 특근으로 바꾼 날 ${countWorkDays(`${year}-`)}일 반영` : ''}</div>
         `;
     }
 
