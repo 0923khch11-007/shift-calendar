@@ -944,32 +944,95 @@
             color: var(--primary);
             font-weight: 800;
         }
-        /* 연차·반차: 적용할 내 조 선택 */
-        .leave-team-row {
+        /* ===== 날짜 창 (근태·메모) ===== */
+        .modal-content.memo-modal {
             display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin: -2px 0 10px;
-            padding: 8px 10px;
-            border: 1px solid var(--off-border);
-            background: #fff5f5;
-            border-radius: 10px;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+            max-width: 460px;
         }
-        .leave-team-title { font-size: 12px; font-weight: 800; color: var(--off-text); margin-right: 2px; }
-        .leave-team-chip {
-            border: 1.5px solid #cbd5e1;
-            background: #ffffff;
-            color: #475569;
-            font-size: 12.5px;
-            font-weight: 800;
-            padding: 5px 11px;
-            border-radius: 14px;
-            cursor: pointer;
+        .memo-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 16px 18px 12px;
+            border-bottom: 1px solid #e2e8f0;
         }
-        .leave-team-chip.active { border-color: var(--off-border); background: var(--off-bg); color: var(--off-text); }
-        .leave-team-msg { width: 100%; font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.4; }
-        .leave-team-msg.error { color: #dc2626; font-weight: 800; }
+        .memo-head .modal-header { font-size: 19px; }
+        .memo-sub { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #64748b; }
+        .memo-sub .holi { color: #dc2626; background: #fee2e2; border-radius: 6px; padding: 1px 7px; }
+        .memo-x {
+            border: none; background: #f1f5f9; color: #475569;
+            width: 34px; height: 34px; border-radius: 10px;
+            font-size: 16px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+        }
+        .memo-body { padding: 14px 18px 6px; overflow-y: auto; flex: 1 1 auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+        .memo-sec { margin-bottom: 14px; }
+        .sec-label { font-size: 12.5px; font-weight: 900; color: #334155; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+        .sec-label small { font-weight: 600; color: #94a3b8; font-size: 11.5px; }
+
+        /* 내 조 카드 */
+        .my-shift-card { border: 1.5px solid #c7d2fe; background: #f5f7ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+        .my-team-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .team-chip {
+            border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569;
+            font-size: 13px; font-weight: 800; min-width: 44px; padding: 5px 10px; border-radius: 10px; cursor: pointer;
+        }
+        .team-chip.active { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+        .my-shift-lines { margin-top: 9px; display: grid; gap: 6px; }
+        .my-shift-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: #475569; }
+        .my-shift-line .sys { flex-shrink: 0; }
+        .my-shift-pill { border-radius: 9px; padding: 5px 10px; font-size: 14px; font-weight: 900; text-align: right; border: 1px solid transparent; }
+        .my-shift-pill.morning { background: var(--morning-bg); color: var(--morning-text); border-color: var(--morning-border); }
+        .my-shift-pill.afternoon { background: var(--afternoon-bg); color: var(--afternoon-text); border-color: var(--afternoon-border); }
+        .my-shift-pill.night { background: var(--night-bg); color: var(--night-text); border-color: var(--night-border); }
+        .my-shift-pill.off { background: var(--off-bg); color: var(--off-text); border-color: var(--off-border); }
+        .my-shift-pill.ot { background: var(--ot-bg); color: var(--ot-text); border-color: var(--ot-border); }
+        .my-shift-pill small { font-size: 11px; font-weight: 800; opacity: 0.85; margin-left: 3px; }
+        .my-shift-empty { margin-top: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
+
+        .modal-schedule-preview.compact { font-size: 11.5px; padding: 7px 10px; margin-bottom: 12px; color: #64748b; }
+
+        /* 근태·메모 버튼 (3칸 격자) */
+        .chip-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .att-chip, .cat-chip {
+            border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569;
+            font-size: 13px; font-weight: 800; min-height: 42px; padding: 6px 4px; border-radius: 11px;
+            cursor: pointer; text-align: center; line-height: 1.25;
+        }
+        .att-chip.active[data-att="full"], .att-chip.active[data-att="half"] { border-color: var(--off-border); background: var(--off-bg); color: var(--off-text); }
+        .att-chip.active[data-att="ot"] { border-color: #fdba74; background: #ffedd5; color: #c2410c; }
+        .att-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+        .cat-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+        .att-detail { margin-top: 9px; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 11px; padding: 10px 11px; }
+        .detail-label { font-size: 11.5px; font-weight: 900; color: #9a3412; margin: 2px 0 6px; }
+        .hour-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
+        .hour-chip, .when-chip {
+            border: 1.5px solid #fdba74; background: #ffffff; color: #9a3412;
+            font-size: 13px; font-weight: 800; min-height: 38px; border-radius: 9px; cursor: pointer; padding: 4px 2px;
+        }
+        .hour-chip.active, .when-chip.active { background: #ea580c; border-color: #ea580c; color: #ffffff; }
+        .when-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 5px; }
+        .att-msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: #475569; line-height: 1.5; }
+        .att-msg:empty { display: none; }
+        .att-msg.error { color: #dc2626; font-weight: 900; }
+        .att-msg b { color: #0f172a; }
+
+        .memo-actions {
+            display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px;
+            padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid #e2e8f0; background: #ffffff; margin: 0;
+        }
+        .memo-actions .btn-modal { min-height: 46px; font-size: 15px; margin: 0; }
+        .memo-actions .btn-delete.is-hidden { visibility: hidden; }
+        .memo-badge.cat-otx { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; font-weight: 800; }
+        @media (max-width: 768px) {
+            #memoModal { padding: 10px; align-items: flex-end; }
+            .modal-content.memo-modal { max-height: 92vh; border-radius: 16px; }
+        }
         .rest-setting {
             border: 1px solid #99f6e4;
             background: #f0fdfa;
@@ -1423,7 +1486,7 @@
     </div>
 
     <div class="footer">
-        <span>* 날짜 칸을 클릭하면 일정 메모를 기록하고, 연차·반차(내 조 근무가 연차·반차로 바뀜)와 공휴일 특근 ↔ 휴무를 하루씩 지정할 수 있습니다.</span>
+        <span>* 날짜 칸을 누르면 내 조 기준으로 연차·반차·잔업(근로시간·수당 자동 계산)과 메모를 기록하고, 공휴일 특근 ↔ 휴무를 하루씩 지정할 수 있습니다.</span>
         <span class="footer-author">제작: 노사대책국장 김현철</span>
     </div>
 </div>
@@ -1501,37 +1564,78 @@
 
 <!-- 메모 입력 모달 창 -->
 <div class="modal-overlay" id="memoModal">
-    <div class="modal-content">
-        <div class="modal-header-row">
-            <h3 class="modal-header" id="modalDateTitle">메모 작성</h3>
+    <div class="modal-content memo-modal">
+        <div class="memo-head">
+            <div>
+                <h3 class="modal-header" id="modalDateTitle">메모 작성</h3>
+                <div class="memo-sub" id="modalDateSub"></div>
+            </div>
+            <button type="button" class="memo-x" id="memoXBtn" aria-label="닫기">✕</button>
         </div>
-        <div class="modal-schedule-preview" id="modalSchedulePreview"></div>
-        <div class="rest-setting" id="restSetting">
-            <div class="rest-setting-title">이 날 근무 (이 날짜 하루에만 적용)</div>
-            <div class="rest-choice-row" id="restChoiceRow">
-                <button type="button" class="rest-chip" data-rest="work">⚡ 특근 (출근·1.5배)</button>
-                <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무 (쉬는 부서)</button>
-                <button type="button" class="rest-chip hidden" data-rest="reset" id="restResetChip">↺ 원래대로 (달력 기본값)</button>
+        <div class="memo-body">
+            <!-- 내 조 그날 근무 -->
+            <div class="my-shift-card">
+                <div class="my-team-row" id="myTeamRow">
+                    <span class="sec-label" style="margin:0;">내 조</span>
+                    <button type="button" class="team-chip" data-team="A">A조</button>
+                    <button type="button" class="team-chip" data-team="B">B조</button>
+                    <button type="button" class="team-chip" data-team="C">C조</button>
+                    <button type="button" class="team-chip" data-team="D">D조</button>
+                </div>
+                <div class="my-shift-lines" id="myShiftLines"></div>
+            </div>
+            <div class="modal-schedule-preview compact" id="modalSchedulePreview"></div>
+
+            <div class="rest-setting" id="restSetting">
+                <div class="rest-setting-title">이 날 근무 (이 날짜 하루에만 적용)</div>
+                <div class="rest-choice-row" id="restChoiceRow">
+                    <button type="button" class="rest-chip" data-rest="work">⚡ 특근 (출근·1.5배)</button>
+                    <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무 (쉬는 부서)</button>
+                    <button type="button" class="rest-chip hidden" data-rest="reset" id="restResetChip">↺ 원래대로 (달력 기본값)</button>
+                </div>
+            </div>
+
+            <!-- 근태: 연차·반차·잔업 -->
+            <div class="memo-sec">
+                <div class="sec-label">근태 <small>내 조 기준 · 다시 누르면 해제</small></div>
+                <div class="chip-grid3" id="attRow">
+                    <button type="button" class="att-chip" data-att="full">🌴 연차</button>
+                    <button type="button" class="att-chip" data-att="half">🌗 반차</button>
+                    <button type="button" class="att-chip" data-att="ot">⏱️ 잔업</button>
+                </div>
+                <div class="att-detail hidden" id="otDetail">
+                    <div class="detail-label">잔업 시간</div>
+                    <div class="hour-grid" id="otHourRow">
+                        <button type="button" class="hour-chip" data-h="1">1h</button>
+                        <button type="button" class="hour-chip" data-h="2">2h</button>
+                        <button type="button" class="hour-chip" data-h="3">3h</button>
+                        <button type="button" class="hour-chip" data-h="4">4h</button>
+                        <button type="button" class="hour-chip" data-h="5">5h</button>
+                        <button type="button" class="hour-chip" data-h="6">6h</button>
+                    </div>
+                    <div class="detail-label">시간대</div>
+                    <div class="when-row" id="otWhenRow">
+                        <button type="button" class="when-chip" data-when="auto">자동 (근무 따라)</button>
+                        <button type="button" class="when-chip" data-when="day">☀️ 낮</button>
+                        <button type="button" class="when-chip" data-when="night">🌙 밤 22~06</button>
+                    </div>
+                </div>
+                <div class="att-msg" id="attMsg"></div>
+            </div>
+
+            <!-- 메모 -->
+            <div class="memo-sec">
+                <div class="sec-label">메모 <small>선택</small></div>
+                <div class="chip-grid3" id="memoCatRow" style="margin-bottom:8px;">
+                    <button type="button" class="cat-chip active" data-cat="general">📝 일반</button>
+                    <button type="button" class="cat-chip" data-cat="ot">⚡ 특근·대근</button>
+                    <button type="button" class="cat-chip" data-cat="union">🏛️ 노조·회의</button>
+                </div>
+                <textarea class="modal-textarea" id="memoInput" placeholder="메모를 적어 두세요 (예: 대근, 회의 내용)"></textarea>
             </div>
         </div>
-        <div class="memo-cat-row" id="memoCatRow">
-            <button type="button" class="cat-chip active" data-cat="general">📝 일반메모</button>
-            <button type="button" class="cat-chip" data-cat="leave">🌴 연차</button>
-            <button type="button" class="cat-chip" data-cat="half">🌗 반차</button>
-            <button type="button" class="cat-chip" data-cat="ot">⚡ 특근·대근</button>
-            <button type="button" class="cat-chip" data-cat="union">🏛️ 노조·회의</button>
-        </div>
-        <div class="leave-team-row hidden" id="leaveTeamRow">
-            <span class="leave-team-title">적용할 내 조</span>
-            <button type="button" class="leave-team-chip" data-team="A">A조</button>
-            <button type="button" class="leave-team-chip" data-team="B">B조</button>
-            <button type="button" class="leave-team-chip" data-team="C">C조</button>
-            <button type="button" class="leave-team-chip" data-team="D">D조</button>
-            <div class="leave-team-msg" id="leaveTeamMsg"></div>
-        </div>
-        <textarea class="modal-textarea" id="memoInput" placeholder="이 날짜의 메모를 입력하세요 (예: 대근, 특근, 회의 등 · 연차·반차는 위에서 고르고 저장)"></textarea>
-        <div class="modal-actions">
-            <button class="btn-modal btn-delete" id="deleteMemoBtn" style="display:none;">삭제</button>
+        <div class="modal-actions memo-actions">
+            <button class="btn-modal btn-delete is-hidden" id="deleteMemoBtn">삭제</button>
             <button class="btn-modal btn-close" id="closeMemoBtn">취소</button>
             <button class="btn-modal btn-save" id="saveMemoBtn">저장</button>
         </div>
@@ -1605,9 +1709,20 @@
         ot:      { icon: '⚡', label: '특근·대근' },
         union:   { icon: '🏛️', label: '노조·회의' }
     };
-    // 연차·반차 메모 → 그날 내 조 근무에서 빠지는 몫 (연차 1일, 반차 0.5일)
+    // 연차·반차 → 그날 내 조 근무에서 빠지는 몫 (연차 1일, 반차 0.5일). 예전 메모 종류(leave/half) 호환
     const LEAVE_CATS = { leave: 'full', half: 'half' };
     const LEAVE_LABEL = { full: '연차', half: '반차' };
+    const TEXT_CATS = ['general', 'ot', 'union'];   // 메모 글 종류
+    const SHIFT_TIME = { morning: '06:00~14:00', afternoon: '14:00~22:00', night: '22:00~06:00' };
+    // 잔업 수당 산정 배율 (근로기준법 제56조): 연장 1.5배 / 휴일 8시간 초과 2배 / 22~06시 +0.5배
+    function overtimeFactor(shift, night) {
+        return (shift.isOvertime ? 2.0 : 1.5) + (night ? 0.5 : 0);
+    }
+    function overtimeIsNight(shift, when) {
+        if (when === 'night') return true;
+        if (when === 'day') return false;
+        return shift.type === 'afternoon';   // 자동: 오후조 잔업은 22시 이후
+    }
 
     // =========================================================
     // 1. 3조 3교대 마스터 패턴 (기준일: 2026-08-31 월요일)
@@ -1825,7 +1940,7 @@
     }
 
     // choiceOverride: 메모 창 미리보기용 ('off'=휴무 지정, 'work'=특근 지정, ''=기본, 생략=저장된 설정)
-    function getDayAllInfo(date, choiceOverride) {
+    function getDayAllInfo(date, choiceOverride, skipRecord) {
         const year = date.getFullYear();
         const holidays = getHolidaysForYear(year);
         const dayOfWeek = date.getDay();
@@ -1901,16 +2016,23 @@
         const isRest = canRest && wantRest;
         const isWork = wantWork && canWork3;
 
-        // 연차·반차: 내 조가 근무하는 날만 적용 (3조·4조 같은 조에 함께 표시)
-        let leave = null;
-        const leaveInfo = getLeaveInfo(dateStr);
-        if (leaveInfo) {
+        // 연차·반차·잔업: 내 조가 근무하는 날만 적용 (3조·4조 같은 조에 함께 반영)
+        let leave = null, overtime = null;
+        const rec = skipRecord ? null : getDayRecord(dateStr);
+        const recTeam = rec ? (rec.team || defaultLeaveTeam()) : '';
+        if (rec && recTeam) {
             [shifts3, shifts4].forEach(map => {
-                const sh = map[leaveInfo.team];
-                if (sh && !sh.isOff) { sh.leave = leaveInfo.kind; leave = leaveInfo; }
+                const sh = map[recTeam];
+                if (!sh || sh.isOff) return;
+                if (rec.leave) { sh.leave = rec.leave; leave = { team: recTeam, kind: rec.leave }; }
+                if (rec.ot && sh.leave !== 'full') {
+                    const night = overtimeIsNight(sh, rec.ot.when);
+                    sh.extra = { h: rec.ot.h, night, paid: rec.ot.h * overtimeFactor(sh, night) };
+                    overtime = { team: recTeam, h: rec.ot.h };
+                }
             });
         }
-        return { dayOfWeek, dateStr, holidayName, canRest, isRest, isWork, leave, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
+        return { dayOfWeek, dateStr, holidayName, canRest, isRest, isWork, leave, overtime, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
     }
 
     // =========================================================
@@ -1924,7 +2046,8 @@
             afternoon: 0, afternoonOt: 0,
             night: 0, nightOt: 0,
             otCount: 0,
-            leaveFull: 0, leaveHalf: 0
+            leaveFull: 0, leaveHalf: 0,
+            otxCount: 0, otxHours: 0, otxNightHours: 0, otxPaidHours: 0
         });
 
         const stats3 = {};
@@ -1950,6 +2073,12 @@
                     else if (info.type === 'afternoon') { s.afternoon += k; if (info.isOvertime) s.afternoonOt += k; }
                     else if (info.type === 'night') { s.night += k; if (info.isOvertime) s.nightOt += k; }
                     if (info.isOvertime) s.otCount += k;
+                    if (info.extra) {   // 잔업
+                        s.otxCount += 1;
+                        s.otxHours += info.extra.h;
+                        if (info.extra.night) s.otxNightHours += info.extra.h;
+                        s.otxPaidHours += info.extra.paid;
+                    }
                 }
             });
 
@@ -1966,6 +2095,12 @@
                     else if (info.type === 'afternoon') { s.afternoon += k; if (info.isOvertime) s.afternoonOt += k; }
                     else if (info.type === 'night') { s.night += k; if (info.isOvertime) s.nightOt += k; }
                     if (info.isOvertime) s.otCount += k;
+                    if (info.extra) {   // 잔업
+                        s.otxCount += 1;
+                        s.otxHours += info.extra.h;
+                        if (info.extra.night) s.otxNightHours += info.extra.h;
+                        s.otxPaidHours += info.extra.paid;
+                    }
                 }
             });
         }
@@ -1979,12 +2114,13 @@
                 s.otPaidHours = s.otBaseHours * 1.5;
                 s.nightBaseHours = s.night * shiftHourUnit;
                 s.nightBonusHours = s.nightBaseHours * 0.5;
-                s.totalAllowanceHours = s.nightBonusHours + s.otPaidHours;
+                s.workHours = s.workDays * shiftHourUnit + s.otxHours;   // 실근로 (잔업 포함)
+                s.totalAllowanceHours = s.nightBonusHours + s.otPaidHours + s.otxPaidHours;
                 s.totalAllowancePay = s.totalAllowanceHours * hourlyWage;
             });
 
             const avg = initStat();
-            const keys = ['workDays', 'offDays', 'morning', 'morningOt', 'afternoon', 'afternoonOt', 'night', 'nightOt', 'otCount', 'normalDays', 'normalHours', 'otBaseHours', 'otPaidHours', 'nightBaseHours', 'nightBonusHours', 'totalAllowanceHours', 'totalAllowancePay'];
+            const keys = ['workDays', 'offDays', 'morning', 'morningOt', 'afternoon', 'afternoonOt', 'night', 'nightOt', 'otCount', 'normalDays', 'normalHours', 'otBaseHours', 'otPaidHours', 'nightBaseHours', 'nightBonusHours', 'totalAllowanceHours', 'totalAllowancePay', 'otxCount', 'otxHours', 'otxNightHours', 'otxPaidHours', 'workHours'];
             keys.forEach(k => {
                 avg[k] = teamsList.reduce((acc, t) => acc + statsObj[t][k], 0) / teamsList.length;
             });
@@ -2022,7 +2158,7 @@
                         <span class="kpi-arrow">▶</span>
                         <span class="kpi-s4">${formatHours(s4.workDays)}일</span>
                     </div>
-                    <div class="kpi-sub">실근로 ${formatHours(s3.workDays * shiftHourUnit)}h → ${formatHours(s4.workDays * shiftHourUnit)}h</div>
+                    <div class="kpi-sub">실근로 ${formatHours(s3.workHours)}h → ${formatHours(s4.workHours)}h${(s3.otxHours || s4.otxHours) ? ' (잔업 포함)' : ''}</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-top">
@@ -2058,7 +2194,7 @@
                         <span class="kpi-arrow">▶</span>
                         <span class="kpi-s4">${formatHours(s4.totalAllowanceHours)}h</span>
                     </div>
-                    <div class="kpi-sub">${hourlyWage > 0 ? `예상수당 ${formatKRW(s3.totalAllowancePay)} → ${formatKRW(s4.totalAllowancePay)} (${diffPay >= 0 ? '+' : '-'}${formatKRW(Math.abs(diffPay))})` : '야간가산(0.5배) + 휴일·특근(1.5배)'}</div>
+                    <div class="kpi-sub">${hourlyWage > 0 ? `예상수당 ${formatKRW(s3.totalAllowancePay)} → ${formatKRW(s4.totalAllowancePay)} (${diffPay >= 0 ? '+' : '-'}${formatKRW(Math.abs(diffPay))})` : `야간가산(0.5배) + 휴일·특근(1.5배)${(s3.otxPaidHours || s4.otxPaidHours) ? ' + 잔업' : ''}`}</div>
                 </div>
             </div>
         `;
@@ -2071,7 +2207,7 @@
                 <div class="stat-card">
                     <div class="stat-label">총 출근 / 휴무</div>
                     <div class="stat-value">${s.workDays}일 / ${s.offDays}일</div>
-                    <div class="stat-sub">정상 ${s.normalDays}일 (${formatHours(s.normalHours)}h) + ${otWord} ${s.otCount}일</div>
+                    <div class="stat-sub">정상 ${s.normalDays}일 (${formatHours(s.normalHours)}h) + ${otWord} ${s.otCount}일${s.otxHours ? ` · 실근로 ${formatHours(s.workHours)}h (잔업 ${formatHours(s.otxHours)}h 포함)` : ''}</div>
                 </div>
                 <div class="stat-card morning">
                     <div class="stat-label">오전 근무 (06~14)</div>
@@ -2093,10 +2229,16 @@
                     <div class="stat-value">${formatHours(s.otPaidHours)}시간</div>
                     <div class="stat-sub">${otWord} ${s.otCount}회 × ${otPerDay}h${hourlyWage > 0 ? ` · ${formatKRW(s.otPaidHours * hourlyWage)}` : ''}</div>
                 </div>
+                ${s.otxCount ? `
+                <div class="stat-card overtime">
+                    <div class="stat-label">⏱️ 잔업 (연장 1.5배 · 밤 +0.5)</div>
+                    <div class="stat-value">${formatHours(s.otxPaidHours)}시간</div>
+                    <div class="stat-sub">${formatHours(s.otxCount)}회 · 실제 ${formatHours(s.otxHours)}h${s.otxNightHours ? ` (밤 ${formatHours(s.otxNightHours)}h)` : ''}${hourlyWage > 0 ? ` · ${formatKRW(s.otxPaidHours * hourlyWage)}` : ''}</div>
+                </div>` : ''}
                 <div class="stat-card bonus">
-                    <div class="stat-label">야간가산 + 특근 합계</div>
+                    <div class="stat-label">야간가산 + 특근${s.otxCount ? ' + 잔업' : ''} 합계</div>
                     <div class="stat-value">${formatHours(s.totalAllowanceHours)}시간</div>
-                    <div class="stat-sub">가산 +${formatHours(s.nightBonusHours)}h + 특근 ${formatHours(s.otPaidHours)}h${payLine}</div>
+                    <div class="stat-sub">가산 +${formatHours(s.nightBonusHours)}h + 특근 ${formatHours(s.otPaidHours)}h${s.otxCount ? ` + 잔업 ${formatHours(s.otxPaidHours)}h` : ''}${payLine}</div>
                 </div>
             </div>
         `;
@@ -2116,7 +2258,7 @@
                     <td>${s.night}일${s.nightOt ? ` <small>(특${s.nightOt})</small>` : ''}</td>
                     <td class="highlight-night">+${formatHours(s.nightBonusHours)}h</td>
                     <td class="highlight-ot">${formatHours(s.otPaidHours)}h <small style="color:#64748b;font-weight:600;">(${s.otCount}회)</small></td>
-                    <td class="highlight-bonus">${formatHours(s.totalAllowanceHours)}h</td>
+                    <td class="highlight-bonus">${formatHours(s.totalAllowanceHours)}h${s.otxPaidHours ? ` <small style="color:#c2410c;font-weight:700;">(잔업 ${formatHours(s.otxPaidHours)}h)</small>` : ''}</td>
                     ${showPay ? `<td class="highlight-bonus">${formatKRW(s.totalAllowancePay)}</td>` : ''}
                 </tr>
             `;
@@ -2358,12 +2500,19 @@
         return '';
     }
 
-    // 그날 연차·반차 기록 ({ team, kind }) — 예전 '연차·반차' 메모(조 정보 없음)는 내 조 기준
-    function getLeaveInfo(dateStr) {
+    // 그날 기록: { cat, text, team, leave('full'|'half'|''), ot({h, when}|null) }
+    //  - 예전 '연차·반차' 메모(cat=leave/half, 조 정보 없음)도 읽음 → 조는 내 조 기준
+    function getDayRecord(dateStr) {
         const m = getMemoData(dateStr);
-        if (!m || !LEAVE_CATS[m.cat]) return null;
-        const team = m.team || defaultLeaveTeam();
-        return team ? { team, kind: LEAVE_CATS[m.cat] } : null;
+        if (!m) return null;
+        const ot = (m.ot && Number(m.ot.h) > 0) ? { h: Number(m.ot.h), when: m.ot.when || 'auto' } : null;
+        return {
+            cat: TEXT_CATS.includes(m.cat) ? m.cat : 'general',
+            text: m.text || '',
+            team: m.team || '',
+            leave: m.leave || LEAVE_CATS[m.cat] || '',
+            ot
+        };
     }
 
     // prefix('2027-02-' 또는 '2027-')로 시작하는 날 중 실제 근무 칸에 반영된 연차·반차 수
@@ -2384,12 +2533,31 @@
         return out;
     }
 
+    // prefix로 시작하는 날 중 실제 반영된 잔업 (내 조 기준, 3조·4조 중 근무한 쪽)
+    function countOvertime(prefix) {
+        const out = { count: 0, hours: 0, teams: [] };
+        try {
+            const head = 'cosmo_unified_memo_v2_';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (!key || !key.startsWith(head + prefix)) continue;
+                const ov = getDayAllInfo(parseDateStr(key.slice(head.length))).overtime;
+                if (!ov) continue;
+                out.count += 1;
+                out.hours += ov.h;
+                if (!out.teams.includes(ov.team)) out.teams.push(ov.team);
+            }
+        } catch (e) {}
+        out.teams.sort();
+        return out;
+    }
+
     function getMemoData(dateStr) {
         const raw = localStorage.getItem(`cosmo_unified_memo_v2_${dateStr}`);
         if (raw) {
             try {
                 const parsed = JSON.parse(raw);
-                if (parsed && (parsed.text || LEAVE_CATS[parsed.cat])) return parsed;
+                if (parsed && (parsed.text || LEAVE_CATS[parsed.cat] || parsed.leave || parsed.ot)) return parsed;
             } catch (e) {}
         }
         const v1 = localStorage.getItem(`cosmo_unified_memo_${dateStr}`);
@@ -2451,7 +2619,12 @@
         const leaveInMonth = countLeaveDays(`${year}-${String(month + 1).padStart(2, '0')}-`);
         if (leaveInMonth.full + leaveInMonth.half > 0) {
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
-                `<div class="summary-footnote" style="color:#b91c1c;">🌴 ${leaveInMonth.teams.map(t => t + '조').join('·')} 연차 ${leaveInMonth.full}일 · 반차 ${leaveInMonth.half}회 반영 (그날 근무를 출근·근무 횟수·수당 집계에서 뺌, 반차는 0.5)</div>`);
+                `<div class="summary-footnote" style="color:#b91c1c;">🌴 ${leaveInMonth.teams.map(t => t + '조').join('·')} ${[leaveInMonth.full ? `연차 ${leaveInMonth.full}일` : '', leaveInMonth.half ? `반차 ${leaveInMonth.half}회` : ''].filter(Boolean).join(' · ')} 반영 (그날 근무를 출근·근무 횟수·수당 집계에서 뺌, 반차는 0.5)</div>`);
+        }
+        const otxInMonth = countOvertime(`${year}-${String(month + 1).padStart(2, '0')}-`);
+        if (otxInMonth.count > 0) {
+            document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
+                `<div class="summary-footnote" style="color:#c2410c;">⏱️ ${otxInMonth.teams.map(t => t + '조').join('·')} 잔업 ${otxInMonth.count}회 · ${formatHours(otxInMonth.hours)}시간 반영 (실근로에 더하고, 수당은 연장 1.5배 · 휴일 8시간 초과 2배 · 22~06시 +0.5배로 산정 — 근로기준법 제56조)</div>`);
         }
         const workInMonth = countWorkDays(`${year}-${String(month + 1).padStart(2, '0')}-`);
         if (workInMonth > 0) {
@@ -2528,7 +2701,7 @@
     }
 
     function createDayCell(date, isOtherMonth, todayStr) {
-        const { dayOfWeek, dateStr, holidayName, isRest, isWork, leave, s3, s4 } = getDayAllInfo(date);
+        const { dayOfWeek, dateStr, holidayName, isRest, isWork, leave, overtime, s3, s4 } = getDayAllInfo(date);
         const isToday = (dateStr === todayStr);
 
         const cell = document.createElement('div');
@@ -2593,12 +2766,21 @@
         
         const memoObj = getMemoData(dateStr);
         let memoHtml = '';
-        // 연차·반차가 근무 칸에 표시된 날은 메모 글이 있을 때만 메모 표시
-        const leaveNotShown = memoObj && LEAVE_CATS[memoObj.cat] && !leave;
-        if (memoObj && (memoObj.text || leaveNotShown)) {
-            const catInfo = MEMO_CATS[memoObj.cat] || MEMO_CATS.general;
-            const memoText = memoObj.text || `${catInfo.label}${memoObj.team ? ` (${memoObj.team}조)` : ''}`;
-            memoHtml = `<div class="memo-badge cat-${memoObj.cat || 'general'}" title="[${catInfo.label}] ${memoText}">${catInfo.icon} ${memoText}</div>`;
+        // 잔업 표시 + 메모 글 (연차·반차는 근무 칸에 표시)
+        const rec = getDayRecord(dateStr);
+        if (rec && rec.ot) {
+            const recTeam = rec.team || defaultLeaveTeam();
+            const nightAny = [s3.shifts[recTeam], s4.shifts[recTeam]].some(sh => sh && sh.extra && sh.extra.night);
+            const label = overtime ? `⏱️ ${recTeam}조 잔업 ${formatHours(rec.ot.h)}h${nightAny ? ' 🌙' : ''}` : `⏱️ 잔업 ${formatHours(rec.ot.h)}h (미반영)`;
+            memoHtml += `<div class="memo-badge cat-otx" title="${label}">${label}</div>`;
+        }
+        if (rec && rec.leave && !leave) {
+            const lt = LEAVE_LABEL[rec.leave];
+            memoHtml += `<div class="memo-badge cat-leave" title="${lt} (미반영)">🌴 ${lt}${rec.team ? ` (${rec.team}조)` : ''}</div>`;
+        }
+        if (rec && rec.text) {
+            const catInfo = MEMO_CATS[rec.cat] || MEMO_CATS.general;
+            memoHtml += `<div class="memo-badge cat-${rec.cat}" title="[${catInfo.label}] ${rec.text}">${catInfo.icon} ${rec.text}</div>`;
         }
 
         cell.innerHTML = dateHtml + shiftHtml + memoHtml;
@@ -2703,44 +2885,108 @@
     const modalSchedulePreview = document.getElementById('modalSchedulePreview');
     const deleteBtn = document.getElementById('deleteMemoBtn');
 
-    let selectedLeaveTeam = '';
-    const leaveTeamRow = document.getElementById('leaveTeamRow');
-    const leaveTeamMsg = document.getElementById('leaveTeamMsg');
-
-    function updateLeaveTeamRow(errorText) {
-        const isLeave = Boolean(LEAVE_CATS[selectedMemoCat]);
-        leaveTeamRow.classList.toggle('hidden', !isLeave);
-        document.querySelectorAll('#leaveTeamRow .leave-team-chip').forEach(chip => {
-            chip.classList.toggle('active', chip.getAttribute('data-team') === selectedLeaveTeam);
-        });
-        if (!isLeave) return;
-        const kindLabel = MEMO_CATS[selectedMemoCat].label;
-        leaveTeamMsg.classList.toggle('error', Boolean(errorText));
-        leaveTeamMsg.textContent = errorText || (selectedLeaveTeam
-            ? `저장하면 ${selectedLeaveTeam}조의 그날 근무가 '${kindLabel}'로 바뀌고 출근·수당 집계에서 ${selectedMemoCat === 'half' ? '0.5일' : '1일'} 빠집니다.`
-            : '내 조를 골라 주세요 (위쪽 \'내 조 강조\'를 켜 두면 자동 선택).');
-    }
+    // ---------------------------------------------------------
+    // 근태(연차·반차·잔업) · 내 조 · 메모 종류
+    // ---------------------------------------------------------
+    let modalTeam = '';          // 적용할 내 조
+    let modalLeave = '';         // '' / 'full'(연차) / 'half'(반차)
+    let modalOt = false;         // 잔업 여부
+    let modalOtHours = 4;
+    let modalOtWhen = 'auto';    // 'auto'(근무 따라) / 'day' / 'night'
+    const attMsg = document.getElementById('attMsg');
+    const otDetail = document.getElementById('otDetail');
 
     function updateCatChips() {
         document.querySelectorAll('#memoCatRow .cat-chip').forEach(chip => {
             chip.classList.toggle('active', chip.getAttribute('data-cat') === selectedMemoCat);
         });
-        updateLeaveTeamRow();
     }
-
-    document.querySelectorAll('#leaveTeamRow .leave-team-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            selectedLeaveTeam = chip.getAttribute('data-team');
-            updateLeaveTeamRow();
-        });
-    });
-
     document.querySelectorAll('#memoCatRow .cat-chip').forEach(chip => {
         chip.addEventListener('click', () => {
             selectedMemoCat = chip.getAttribute('data-cat');
             updateCatChips();
         });
     });
+
+    // 선택한 내 조의 그날 근무 (저장된 연차·잔업은 빼고, 특근↔휴무 선택은 반영)
+    function getMyBaseShifts() {
+        if (!modalTeam || !modalDateObj) return [];
+        const { s3, s4 } = getDayAllInfo(modalDateObj, modalRestChoice, true);
+        const list = [];
+        if (TEAMS_3.includes(modalTeam)) list.push({ sys: '3조 3교대', short: '3조', sh: s3.shifts[modalTeam] });
+        list.push({ sys: '4조 3교대', short: '4조', sh: s4.shifts[modalTeam] });
+        return list;
+    }
+
+    function updateAttUI(errorText) {
+        document.querySelectorAll('#myTeamRow .team-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-team') === modalTeam));
+        document.querySelectorAll('#attRow .att-chip').forEach(c => {
+            const k = c.getAttribute('data-att');
+            c.classList.toggle('active', k === 'ot' ? modalOt : modalLeave === k);
+            c.disabled = (k === 'ot' && modalLeave === 'full');   // 연차 날은 잔업 없음
+        });
+        otDetail.classList.toggle('hidden', !modalOt);
+        document.querySelectorAll('#otHourRow .hour-chip').forEach(c => c.classList.toggle('active', Number(c.getAttribute('data-h')) === modalOtHours));
+        document.querySelectorAll('#otWhenRow .when-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-when') === modalOtWhen));
+
+        // 내 조 그날 근무 (크게)
+        const mine = getMyBaseShifts();
+        const lines = document.getElementById('myShiftLines');
+        if (!modalTeam) {
+            lines.innerHTML = `<div class="my-shift-empty">내 조를 고르면 그날 근무가 크게 보이고, 연차·반차·잔업을 넣을 수 있어요.</div>`;
+        } else {
+            lines.innerHTML = mine.map(({ sys, sh }) => {
+                let cls = sh.isOff ? 'off' : (sh.isOvertime ? 'ot' : sh.type);
+                let txt = sh.isOff ? '휴무' : `${sh.label} ${SHIFT_TIME[sh.type] || ''}${sh.isOvertime ? '<small>특근</small>' : ''}`;
+                if (!sh.isOff && modalLeave) { cls = 'off'; txt = `${sh.label} → ${LEAVE_LABEL[modalLeave]}`; }
+                if (!sh.isOff && modalOt && modalLeave !== 'full') txt += `<small>+잔업 ${modalOtHours}h</small>`;
+                return `<div class="my-shift-line"><span class="sys">${sys}</span><span class="my-shift-pill ${cls}">${txt}</span></div>`;
+            }).join('');
+        }
+
+        // 설명·계산
+        let msg = '';
+        const needTeam = !modalTeam && (modalLeave || modalOt);
+        if (errorText) msg = errorText;
+        else if (needTeam) msg = '연차·반차·잔업은 내 조를 먼저 골라 주세요.';
+        else if (modalLeave || modalOt) {
+            const parts = [];
+            mine.forEach(({ short, sh }) => {
+                if (sh.isOff) { parts.push(`${short}: 휴무라 반영 안 됨`); return; }
+                if (modalLeave) parts.push(`${short}: ${sh.label} → <b>${LEAVE_LABEL[modalLeave]}</b> (출근·수당 ${modalLeave === 'full' ? '1일' : '0.5일'} 빠짐)`);
+                if (modalOt && modalLeave !== 'full') {
+                    const night = overtimeIsNight(sh, modalOtWhen);
+                    const f = overtimeFactor(sh, night);
+                    parts.push(`${short}: ${sh.label} 뒤 ${night ? '🌙 밤' : '☀️ 낮'} 잔업 ${modalOtHours}h → 실근로 +${modalOtHours}h · 수당 산정 <b>${formatHours(modalOtHours * f)}h</b> (${sh.isOvertime ? '휴일 8h 초과 2배' : '연장 1.5배'}${night ? ' + 야간 0.5배' : ''})`);
+                }
+            });
+            msg = parts.join('<br>');
+        }
+        attMsg.innerHTML = msg;
+        attMsg.classList.toggle('error', Boolean(errorText) || needTeam);
+    }
+
+    document.querySelectorAll('#myTeamRow .team-chip').forEach(c => c.addEventListener('click', () => {
+        modalTeam = c.getAttribute('data-team');
+        updateAttUI();
+    }));
+    document.querySelectorAll('#attRow .att-chip').forEach(c => c.addEventListener('click', () => {
+        const k = c.getAttribute('data-att');
+        if (k === 'ot') modalOt = !modalOt;
+        else {
+            modalLeave = (modalLeave === k) ? '' : k;
+            if (modalLeave === 'full') modalOt = false;
+        }
+        updateAttUI();
+    }));
+    document.querySelectorAll('#otHourRow .hour-chip').forEach(c => c.addEventListener('click', () => {
+        modalOtHours = Number(c.getAttribute('data-h'));
+        updateAttUI();
+    }));
+    document.querySelectorAll('#otWhenRow .when-chip').forEach(c => c.addEventListener('click', () => {
+        modalOtWhen = c.getAttribute('data-when');
+        updateAttUI();
+    }));
 
     // ---------------------------------------------------------
     // 특근 → 휴무 지정 (메모 창 안에서 선택, 저장 시 반영)
@@ -2753,17 +2999,17 @@
     function formatTeamList(teams, shiftsObj) {
         return teams.map(t => {
             const info = shiftsObj[t];
-            if (info.leave) return `${t}조:${LEAVE_LABEL[info.leave]}`;
-            return `${t}조:${info.label}${info.isOvertime ? '(특)' : ''}`;
-        }).join(' / ');
+            if (info.leave) return `${t} ${LEAVE_LABEL[info.leave]}`;
+            return `${t} ${info.label}${info.isOvertime ? '(특)' : ''}${info.extra ? `+잔업${formatHours(info.extra.h)}h` : ''}`;
+        }).join(' · ');
     }
 
     function renderModalPreview() {
         const { s3, s4 } = getDayAllInfo(modalDateObj, modalRestChoice);
         const off3 = s3.shifts[TEAMS_3[0]].isOff;   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
         modalSchedulePreview.innerHTML = `
-            <div><strong>🔵 3조 3교대:</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>
-            <div><strong>🟣 4조 3교대:</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>
+            <div><strong>전체 · 3조</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>
+            <div><strong>전체 · 4조</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>
         `;
         // 날짜별 지정이 있거나 바꾸는 중일 때만 '원래대로' 버튼 표시
         const showReset = modalRestInitial !== '' || modalRestChoice !== '';
@@ -2776,6 +3022,7 @@
             else on = (key === 'off') === off3;
             chip.classList.toggle('active', on);
         });
+        updateAttUI();   // 특근↔휴무 선택에 따라 내 조 근무 표시도 바뀜
     }
 
     document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
@@ -2798,62 +3045,69 @@
         saveRestDays();
     }
 
-    function openMemoModal(dateObj, dateStr, existingMemoObj) {
+    function openMemoModal(dateObj, dateStr) {
         selectedDateStr = dateStr;
         modalDateObj = dateObj;
         const { holidayName, canRest } = getDayAllInfo(dateObj);
-        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-        const dowText = dayNames[dateObj.getDay()];
+        const dowText = ['일', '월', '화', '수', '목', '금', '토'][dateObj.getDay()];
+        modalDateTitle.textContent = `${dateStr} (${dowText})`;
+        document.getElementById('modalDateSub').innerHTML =
+            `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${canRest ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
 
-        modalDateTitle.textContent = `${dateStr} (${dowText})${holidayName ? ` · ${holidayName}` : ''} ${canRest ? '근무·메모' : '일정 메모'}`;
-
-        // 특근이 있는 날만 특근/휴무 선택 표시
+        // 특근이 있는 날(또는 3조가 쉬는 공휴일)만 특근/휴무 선택 표시
         restSetting.classList.toggle('hidden', !canRest);
         const savedChoice = restDays[dateStr];
         modalRestInitial = savedChoice === true ? 'off' : (savedChoice === 'off' || savedChoice === 'work' ? savedChoice : '');
         modalRestChoice = modalRestInitial;
-        renderModalPreview();
 
-        selectedMemoCat = (existingMemoObj && MEMO_CATS[existingMemoObj.cat]) ? existingMemoObj.cat : 'general';
-        selectedLeaveTeam = (existingMemoObj && existingMemoObj.team) || defaultLeaveTeam();
+        // 저장된 근태·메모 불러오기
+        const rec = getDayRecord(dateStr);
+        modalTeam = (rec && rec.team) || defaultLeaveTeam();
+        modalLeave = rec ? rec.leave : '';
+        modalOt = Boolean(rec && rec.ot);
+        modalOtHours = (rec && rec.ot) ? rec.ot.h : 4;
+        modalOtWhen = (rec && rec.ot) ? rec.ot.when : 'auto';
+        selectedMemoCat = rec ? rec.cat : 'general';
         updateCatChips();
-        memoInput.value = (existingMemoObj && existingMemoObj.text) ? existingMemoObj.text : '';
-        deleteBtn.style.display = existingMemoObj ? 'inline-block' : 'none';
-        
+        memoInput.value = rec ? rec.text : '';
+        deleteBtn.classList.toggle('is-hidden', !rec && !modalRestInitial);
+        renderModalPreview();   // 내 조 근무·근태 설명까지 갱신
+
         modal.classList.add('active');
-        // 휴대폰에서 특근 날은 키보드가 선택 버튼을 가리지 않게 자동 입력 커서를 두지 않음
+        modal.querySelector('.memo-body').scrollTop = 0;
+        // 휴대폰에서는 키보드가 버튼을 가리지 않게 자동 입력 커서를 두지 않음
         const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        if (!(canRest && isTouch)) memoInput.focus();
+        if (!isTouch) memoInput.focus();
     }
 
     function closeMemoModal() {
         modal.classList.remove('active');
     }
 
+    function removeOldMemoKeys(dateStr) {
+        localStorage.removeItem(`cosmo_unified_memo_${dateStr}`);
+        localStorage.removeItem(`cosmo4_memo_${dateStr}`);
+        localStorage.removeItem(`memo_${dateStr}`);
+    }
+
     document.getElementById('saveMemoBtn').addEventListener('click', () => {
         const text = memoInput.value.trim();
-        if (LEAVE_CATS[selectedMemoCat]) {
-            // 연차·반차: 글 없이 저장 가능, 적용할 내 조가 있어야 함
-            if (!selectedLeaveTeam) {
-                updateLeaveTeamRow('연차·반차를 적용할 내 조를 먼저 골라 주세요.');
+        if (modalLeave || modalOt) {
+            if (!modalTeam) { updateAttUI('연차·반차·잔업을 넣을 내 조를 먼저 골라 주세요.'); return; }
+            if (!getMyBaseShifts().some(m => !m.sh.isOff)) {
+                updateAttUI(`그날 ${modalTeam}조는 휴무라 연차·반차·잔업을 넣을 수 없어요. (휴일 근무는 위 '⚡ 특근'으로 지정)`);
                 return;
             }
-            commitRestChoice();
-            localStorage.setItem(`cosmo_unified_memo_v2_${selectedDateStr}`, JSON.stringify({ cat: selectedMemoCat, text, team: selectedLeaveTeam }));
-            localStorage.removeItem(`cosmo_unified_memo_${selectedDateStr}`);
-            closeMemoModal();
-            renderCalendar();
-            return;
         }
         commitRestChoice();
-        if (text) {
-            localStorage.setItem(`cosmo_unified_memo_v2_${selectedDateStr}`, JSON.stringify({ cat: selectedMemoCat, text }));
-        } else {
-            localStorage.removeItem(`cosmo_unified_memo_v2_${selectedDateStr}`);
-            localStorage.removeItem(`cosmo_unified_memo_${selectedDateStr}`);
-            localStorage.removeItem(`cosmo4_memo_${selectedDateStr}`);
-            localStorage.removeItem(`memo_${selectedDateStr}`);
-        }
+        const recObj = { cat: selectedMemoCat, text };
+        if (modalLeave || modalOt) recObj.team = modalTeam;
+        if (modalLeave) recObj.leave = modalLeave;
+        if (modalOt && modalLeave !== 'full') recObj.ot = { h: modalOtHours, when: modalOtWhen };
+        const key = `cosmo_unified_memo_v2_${selectedDateStr}`;
+        if (text || recObj.leave || recObj.ot) localStorage.setItem(key, JSON.stringify(recObj));
+        else localStorage.removeItem(key);
+        removeOldMemoKeys(selectedDateStr);
         closeMemoModal();
         renderCalendar();
     });
@@ -2861,14 +3115,13 @@
     deleteBtn.addEventListener('click', () => {
         commitRestChoice();
         localStorage.removeItem(`cosmo_unified_memo_v2_${selectedDateStr}`);
-        localStorage.removeItem(`cosmo_unified_memo_${selectedDateStr}`);
-        localStorage.removeItem(`cosmo4_memo_${selectedDateStr}`);
-        localStorage.removeItem(`memo_${selectedDateStr}`);
+        removeOldMemoKeys(selectedDateStr);
         closeMemoModal();
         renderCalendar();
     });
 
     document.getElementById('closeMemoBtn').addEventListener('click', closeMemoModal);
+    document.getElementById('memoXBtn').addEventListener('click', closeMemoModal);
     modal.addEventListener('click', (e) => {
         if (e.target === modal) closeMemoModal();
     });
@@ -2886,8 +3139,9 @@
         const teamKey = annualTeamSelect.value;
         const showPay = hourlyWage > 0;
 
-        let tot3 = { workDays: 0, offDays: 0, night: 0, otCount: 0, nightBonusHours: 0, otPaidHours: 0, totalAllowanceHours: 0, totalAllowancePay: 0 };
-        let tot4 = { workDays: 0, offDays: 0, night: 0, otCount: 0, nightBonusHours: 0, otPaidHours: 0, totalAllowanceHours: 0, totalAllowancePay: 0 };
+        const TOT_KEYS = ['workDays', 'offDays', 'night', 'otCount', 'nightBonusHours', 'otPaidHours', 'totalAllowanceHours', 'totalAllowancePay', 'workHours', 'otxCount', 'otxHours', 'otxNightHours', 'otxPaidHours'];
+        const tot3 = {}, tot4 = {};
+        TOT_KEYS.forEach(k => { tot3[k] = 0; tot4[k] = 0; });
 
         let rowsHtml = '';
 
@@ -2896,7 +3150,7 @@
             const s3 = (teamKey === 'D') ? stats3.AVG : stats3[teamKey];
             const s4 = stats4[teamKey];
 
-            ['workDays', 'offDays', 'night', 'otCount', 'nightBonusHours', 'otPaidHours', 'totalAllowanceHours', 'totalAllowancePay'].forEach(k => {
+            TOT_KEYS.forEach(k => {
                 tot3[k] += s3[k];
                 tot4[k] += s4[k];
             });
@@ -2949,7 +3203,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}${countWorkDays(`${year}-`) ? ` · ⚡ 휴무 → 특근으로 바꾼 날 ${countWorkDays(`${year}-`)}일 반영` : ''}${(() => { const lv = countLeaveDays(`${year}-`); return (lv.full + lv.half) ? ` · 🌴 ${lv.teams.map(t => t + '조').join('·')} 연차 ${lv.full}일·반차 ${lv.half}회 반영` : ''; })()}</div>
+            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}${countWorkDays(`${year}-`) ? ` · ⚡ 휴무 → 특근으로 바꾼 날 ${countWorkDays(`${year}-`)}일 반영` : ''}${(() => { const lv = countLeaveDays(`${year}-`); return (lv.full + lv.half) ? ` · 🌴 ${lv.teams.map(t => t + '조').join('·')} ${[lv.full ? `연차 ${lv.full}일` : '', lv.half ? `반차 ${lv.half}회` : ''].filter(Boolean).join('·')} 반영` : ''; })()}${(() => { const ov = countOvertime(`${year}-`); return ov.count ? ` · ⏱️ 잔업 ${ov.count}회 ${formatHours(ov.hours)}시간 반영` : ''; })()}</div>
         `;
     }
 
