@@ -1096,6 +1096,12 @@
             border-radius: 9px;
             cursor: pointer;
         }
+        .work-team-hint {
+            margin-top: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #b91c1c;
+        }
         .work-team-chip.active {
             border-color: var(--ot-border);
             background: var(--ot-bg);
@@ -1575,6 +1581,7 @@
                     <button type="button" class="work-team-chip" data-wteam="B">B조</button>
                     <button type="button" class="work-team-chip" data-wteam="C">C조</button>
                 </div>
+                <div class="work-team-hint hidden" id="workTeamHint">특근할 조를 눌러 주세요 (여러 조 선택 가능)</div>
             </div>
 
             <!-- 근태: 연차·반차·잔업 -->
@@ -3007,9 +3014,12 @@
         const { s3, s4, canWork3 } = getDayAllInfo(modalDateObj, modalRestChoice);
         const off3 = TEAMS_3.every(t => s3.shifts[t].isOff);   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
         // 3조가 쉬는 날: 특근할 조를 조별로 선택
+        //  '⚡ 특근'을 누르면 조 선택 줄이 나오고, 기본으로 고른 조 없이 시작 (직접 골라야 반영)
+        const workMode = canWork3 && String(modalRestChoice).startsWith('work');
         const teamRow = document.getElementById('workTeamRow');
-        teamRow.classList.toggle('hidden', !canWork3);
+        teamRow.classList.toggle('hidden', !workMode);
         const picked = parseWorkTeams(modalRestChoice);
+        document.getElementById('workTeamHint').classList.toggle('hidden', !(workMode && picked.length === 0));
         teamRow.querySelectorAll('.work-team-chip').forEach(c => {
             c.classList.toggle('active', picked.includes(c.getAttribute('data-wteam')));
         });
@@ -3025,6 +3035,7 @@
             let on;
             if (key === 'reset') on = (modalRestChoice === '');
             else if (showReset && modalRestChoice === '') on = false;
+            else if (workMode) on = (key === 'work');
             else on = (key === 'off') === off3;
             chip.classList.toggle('active', on);
         });
@@ -3034,7 +3045,12 @@
     document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
         chip.addEventListener('click', () => {
             const key = chip.getAttribute('data-rest');
+            const prev = modalRestChoice;
             modalRestChoice = (key === 'reset') ? '' : key;   // 'work'(3조 전체) / 'off' / '' (원래대로)
+            // 3조가 쉬는 날의 '⚡ 특근': 조를 미리 고르지 않음 ('work:' = 특근할 조 고르는 중)
+            if (key === 'work' && getDayAllInfo(modalDateObj, '').canWork3) {
+                modalRestChoice = String(prev).startsWith('work') ? prev : 'work:';   // 이미 고른 조는 유지
+            }
             renderModalPreview();
         });
     });
@@ -3044,7 +3060,7 @@
             const t = chip.getAttribute('data-wteam');
             const cur = parseWorkTeams(modalRestChoice);
             const next = cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t);
-            modalRestChoice = makeWorkChoice(next);
+            modalRestChoice = makeWorkChoice(next) || 'work:';   // 다 빼도 조 고르는 중 상태 유지
             renderModalPreview();
         });
     });

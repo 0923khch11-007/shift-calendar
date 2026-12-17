@@ -29,7 +29,9 @@ async def main():
         # 일요일 다른 공휴일 (광복절 2027-08-15)
         print('③ 기본 2027-08-15:', await pg.evaluate(DAY,'2027-08-15'))
         await pg.evaluate(GO,[2027,7]); await pg.evaluate(CLICK,[2027,7,15]); print('   창 버튼:', await pg.evaluate(CHIPS))
-        await pg.click('#restChoiceRow [data-rest=work]'); print('   특근 누름:', await pg.evaluate(CHIPS))
+        await pg.click('#restChoiceRow [data-rest=work]')
+        for t in 'ABC': await pg.click(f'#workTeamRow [data-wteam={t}]')   # 3조 휴무일 특근은 조를 직접 고름
+        print('   특근 누름(A·B·C 선택):', await pg.evaluate(CHIPS))
         await pg.click('#saveMemoBtn'); print('   저장 후:', await pg.evaluate(DAY,'2027-08-15'), '|', await pg.evaluate(ST,[2027,7]))
         print('   칸 표시:', await pg.evaluate(CELL, await pg.evaluate("()=>new Date(2027,7,1).getDay()+14")))
         print('   월 각주:', await pg.evaluate("()=>[...document.querySelectorAll('.summary-footnote')].map(e=>e.textContent).filter(t=>t.includes('⚡')).join(' / ')"))
