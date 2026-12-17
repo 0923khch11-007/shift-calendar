@@ -1731,8 +1731,6 @@
                 <label for="annualYearSelect">기준 연도:</label>
                 <select id="annualYearSelect" class="hour-unit-select">
                     <option value="2026">2026년</option>
-                    <option value="2027">2027년</option>
-                    <option value="2028">2028년</option>
                 </select>
             </div>
             <div class="control-inline">
@@ -1931,11 +1929,37 @@
     const COMPANY_DAY = '10-28';   // 회사창립일
     const UNION_DAY = '07-23';     // 노조창립일 (7월 23일)
     const ELECTION_DAYS = { '2026-06-03': '지방선거일', '2028-04-12': '국회의원선거일' };
-    const LUNAR_DAYS = {
-        2026: { seol: ['02-16', '02-17', '02-18'], buddha: '05-24', chuseok: ['09-24', '09-25', '09-26'] },
-        2027: { seol: ['02-06', '02-07', '02-08'], buddha: '05-13', chuseok: ['09-14', '09-15', '09-16'] },
-        2028: { seol: ['01-26', '01-27', '01-28'], buddha: '05-02', chuseok: ['10-02', '10-03', '10-04'] }
-    };
+    // 설날·부처님오신날·추석 (음력 1/1 · 4/8 · 8/15 → 양력), 2026~2100년
+    //  한국 표준시(UTC+9) 기준 천문 계산으로 만든 음력 변환표. 2026~2050년은 한국천문연구원 음력 자료와 모두 일치 확인.
+    //  한 해 12자리 = 설날 MMDD + 부처님오신날 MMDD + 추석 MMDD
+    //  (선거일·임시공휴일처럼 정부가 그때그때 정하는 날은 포함 안 됨 → 날짜별 휴무 지정으로 표시)
+    const LUNAR_FIRST_YEAR = 2026, LUNAR_LAST_YEAR = 2100;
+    const LUNAR_TABLE =
+        '021705240925020705130915012705021003021305200922020305090912012305281001021105160919013105060908021905250927020805150916' +
+        '012805031004021505220924020405110913012404301002021205180921020105070910012205260928021005160917013005051005021705240925' +
+        '020605130915012605021004021405200922020205090911012305280930021105170919020105060907021905250926020805150916012805041005' +
+        '021505220924020405110913012404301002021205190921020205070909012205260928020905160917012905051006021705230925020505120915' +
+        '012605011003021405200923020305090911012304280929021105170919013105070908021905250926020705140916012705031005021505220924' +
+        '020505100912012404301001021205190920020205080910012205260928020905160917012905051006021705240926020605120914012605011003' +
+        '021405200922020305100911012404280929021105170919013005070908021805250927020805130916012705031005021505210924020505110913' +
+        '012504301001021205190920020105080910012105270929020905160918';
+    const LUNAR_DAYS = (() => {
+        const out = {};
+        const md = (y, mmdd, shift) => {
+            const d = new Date(y, Number(mmdd.slice(0, 2)) - 1, Number(mmdd.slice(2)) + shift);
+            return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        };
+        for (let y = LUNAR_FIRST_YEAR; y <= LUNAR_LAST_YEAR; y++) {
+            const r = LUNAR_TABLE.substr((y - LUNAR_FIRST_YEAR) * 12, 12);
+            const seol = r.slice(0, 4), buddha = r.slice(4, 8), chuseok = r.slice(8, 12);
+            out[y] = {
+                seol: [md(y, seol, -1), md(y, seol, 0), md(y, seol, 1)],
+                buddha: md(y, buddha, 0),
+                chuseok: [md(y, chuseok, -1), md(y, chuseok, 0), md(y, chuseok, 1)]
+            };
+        }
+        return out;
+    })();
 
     function getHolidaysForYear(year) {
         if (holidaysCache[year]) return holidaysCache[year];
@@ -3251,6 +3275,12 @@
     // =========================================================
     const annualModal = document.getElementById('annualModal');
     const annualYearSelect = document.getElementById('annualYearSelect');
+    // 연간 비교 연도: 2026~2100년 (음력 공휴일 자료가 있는 해)
+    for (let y = LUNAR_FIRST_YEAR + 1; y <= LUNAR_LAST_YEAR; y++) {
+        const o = document.createElement('option');
+        o.value = String(y); o.textContent = y + '년';
+        annualYearSelect.appendChild(o);
+    }
     const annualTeamSelect = document.getElementById('annualTeamSelect');
     const annualModalBody = document.getElementById('annualModalBody');
 
@@ -3329,7 +3359,7 @@
 
     document.getElementById('openAnnualBtn').addEventListener('click', () => {
         const y = currentDate.getFullYear();
-        if (['2026', '2027', '2028'].includes(String(y))) {
+        if (y >= LUNAR_FIRST_YEAR && y <= LUNAR_LAST_YEAR) {
             annualYearSelect.value = String(y);
         }
         if (currentTeam !== 'ALL') {
