@@ -2002,6 +2002,8 @@
             map[h.date] = overlapsHoliday ? `${map[h.date]}·${h.name}` : h.name;
             if (day === 0 || day === 6) {
                 if (h.legal === 'SUN_ONLY' && day === 6) continue;   // 설·추석 연휴 전날·다음날이 토요일 → 대체 없음
+                // 설·추석 당일이 토요일 → 연휴 다음날(일요일)로 법정 대체가 이미 생기므로 단협대체는 따로 두지 않음 (사용자 결정 2026-12-17)
+                if (h.legal === 'SUN' && day === 6) continue;
                 const isLegal = h.legal === 'WEEKEND' || ((h.legal === 'SUN' || h.legal === 'SUN_ONLY') && day === 0);
                 (isLegal ? legalSubs : cbaSubs).push(h);
             } else if (overlapsHoliday) {
