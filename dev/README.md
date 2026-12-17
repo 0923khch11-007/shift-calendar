@@ -1,0 +1,51 @@
+# 작업 원본 (dev/)
+
+이 폴더는 교대근무 달력을 **고치고 배포할 때 쓰는 원본과 도구**입니다.
+저장소 루트의 `index.html`·`sw.js`·`manifest.webmanifest`·아이콘은 여기서 만들어진 **배포본**이므로 직접 고치지 않습니다.
+
+## 파일
+
+| 파일 | 역할 |
+|---|---|
+| `교대근무.html` | **원본** (claude.ai 공유 링크판). 모든 수정은 이 파일에서 |
+| `build_pwa.py` | 원본 → 저장소 루트 앱판(index.html, manifest.webmanifest, sw.js, .nojekyll) 생성. sw.js 저장본 이름은 내용 해시로 자동 변경 |
+| `make_icons.py` | 앱 아이콘 4개 생성 (보통 다시 만들 필요 없음) |
+| `tests/t_devices.py` | 갤럭시(삼성 인터넷·크롬·카카오톡)·아이폰(사파리·카카오톡) 화면 크기별 점검 + 설치 가능·오프라인 점검 (루트 앱판 기준) |
+| `tests/t_overtime.py` | 날짜 창: 내 조·연차·반차·잔업 저장/계산/오류 안내/예전 메모 호환/삭제, 월·연간 집계 |
+| `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
+
+## 고치고 배포하는 순서
+
+```bash
+# 0) 저장소 받기 (claude.ai 채팅에서는 add_repo 로 push 권한 연결 후)
+git clone https://github.com/0923khch11-007/shift-calendar && cd shift-calendar
+
+# 1) dev/교대근무.html 수정
+
+# 2) 앱판 만들기
+python3 dev/build_pwa.py
+
+# 3) 점검 (Playwright + /usr/bin/google-chrome)
+python3 dev/tests/t_devices.py
+python3 dev/tests/t_overtime.py
+python3 dev/tests/t_sunwork.py
+
+# 4) claude.ai 공유 링크(아티팩트)에도 dev/교대근무.html 을 index.html 로 게시
+#    slug dba7d437-5cc5-4c72-a72c-27c09d6578fa · 공개 상태(shared_live "public", artifact_title "교대근무")
+
+# 5) 저장·배포
+git add -A && git -c user.name="0923khch11-007" -c user.email="0923khch11-007@users.noreply.github.com" commit -m "변경 내용"
+git -c push.negotiate=true push origin main
+# Pages 배포 확인: gh api repos/0923khch11-007/shift-calendar/actions/runs --jq '.workflow_runs[0] | "\(.head_sha[0:7]) \(.status) \(.conclusion)"'
+# 실제 주소 반영 확인: https://0923khch11-007.github.io/shift-calendar/sw.js?check=<번호> 의 CACHE 값이 build_pwa.py 출력과 같은지
+```
+
+## 알아둘 것
+
+- 링크판과 앱판은 같은 원본입니다. 앱판은 `window.SHIFT_APP_SITE = true` 로 구분되어 설치 안내 문구 등이 달라집니다 (`.only-app` / `.only-link`).
+- 사용자 데이터는 모두 각 기기의 localStorage 에만 저장됩니다. 키 이름을 바꾸면 기존 기록이 사라지니 바꾸지 않습니다.
+  - `cosmo_unified_memo_v2_YYYY-MM-DD` : 날짜 기록 `{cat, text, team, leave('full'|'half'), ot{h, when('auto'|'day'|'night')}}` (예전 cat `leave`/`half` 도 읽음)
+  - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off')
+  - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`
+- 아이폰 대응: 입력칸 글자 16px 이상, 마우스 올림 효과는 `@media (hover: hover)` 안에만, `-webkit-backdrop-filter` 함께 쓰기.
+- 음력 공휴일(설·추석·부처님오신날) 자료 `LUNAR_DAYS` 는 2026~2028년만 있습니다.
