@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("()=>document.getElementById('controlBar').classList.add('open')"); await pg.click('.pin-btn[data-pin=A]')   # 보기 설정 펼친 뒤
         await pg.evaluate(CLICK,dMor); await pg.click('#attRow [data-att=ot]'); await pg.click('#otHourRow [data-h="2"]')
         print('② 내 조:', await pg.evaluate(MINE)); print('   계산:', await pg.evaluate(MSG))
-        await pg.fill('#memoInput','라인 정비'); await pg.click('#memoCatRow [data-cat=union]'); await pg.click('#saveMemoBtn')
+        await pg.fill('#memoInput','라인 정비'); await pg.click('#memoCatRow [data-cat=ot]'); await pg.click('#saveMemoBtn')
         print('   칸:', await pg.evaluate(CELL,dMor)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ③ 휴일 특근 날 잔업 (2027-02-08 설연휴)
         await pg.evaluate(CLICK,'2027-02-08'); await pg.click('#attRow [data-att=ot]'); print('③ 설연휴 2/8 계산:', await pg.evaluate(MSG))

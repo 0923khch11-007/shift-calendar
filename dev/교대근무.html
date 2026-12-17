@@ -1703,10 +1703,9 @@
             <!-- 메모 -->
             <div class="memo-sec">
                 <div class="sec-label">메모 <small>선택</small></div>
-                <div class="chip-grid3" id="memoCatRow" style="margin-bottom:8px;">
+                <div class="chip-grid3" id="memoCatRow" style="margin-bottom:8px; grid-template-columns: repeat(2, 1fr);">
                     <button type="button" class="cat-chip active" data-cat="general">📝 일반</button>
                     <button type="button" class="cat-chip" data-cat="ot">⚡ 특근·대근</button>
-                    <button type="button" class="cat-chip" data-cat="union">🏛️ 노조·회의</button>
                 </div>
                 <textarea class="modal-textarea" id="memoInput" placeholder="메모를 적어 두세요 (예: 대근, 회의 내용)"></textarea>
             </div>
@@ -3213,7 +3212,8 @@
         modalOt = Boolean(rec && rec.ot);
         modalOtHours = (rec && rec.ot) ? rec.ot.h : 4;
         modalOtWhen = (rec && rec.ot) ? rec.ot.when : 'auto';
-        selectedMemoCat = rec ? rec.cat : 'general';
+        // '노조·회의' 선택지는 없앰(2026-12-17): 예전 기록은 달력에 그대로 보이고, 열어서 저장하면 '일반'으로 바뀜
+        selectedMemoCat = (rec && rec.cat !== 'union') ? rec.cat : 'general';
         updateCatChips();
         memoInput.value = rec ? rec.text : '';
         deleteBtn.classList.toggle('is-hidden', !rec && !modalRestInitial);
