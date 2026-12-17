@@ -1424,6 +1424,9 @@
         .day-cell.today { border: 2px solid var(--today-color); background: #f5f9ff; box-shadow: 0 0 0 3px rgba(69, 133, 251, 0.12); }
         .summary-panel { border-radius: 16px; }
 
+        .annual-open-row { margin: 12px 0 4px; }
+        .annual-open-btn { width: 100%; justify-content: center; min-height: 48px; font-size: 15px; }
+
         @media (max-width: 768px) {
             body { padding: 0; }
             .container { border-radius: 0; box-shadow: none; padding: 12px 8px 20px; }
@@ -1447,7 +1450,6 @@
         </div>
         <div class="header-right">
             <button class="util-btn hidden" id="a2hsBtn" title="휴대폰 홈 화면에 이 달력 아이콘 만들기">📲 홈 화면에 추가</button>
-            <button class="util-btn" id="openAnnualBtn">📈 연간 3조·4조 비교</button>
         </div>
     </div>
 
@@ -1547,6 +1549,11 @@
             </div>
         </div>
         <div id="summaryBody"></div>
+    </div>
+
+    <!-- 연간 비교: 월간 집계 바로 아래 -->
+    <div class="annual-open-row">
+        <button class="util-btn annual-open-btn" id="openAnnualBtn">📈 연간 3조·4조 비교</button>
     </div>
 
     <div class="footer">
