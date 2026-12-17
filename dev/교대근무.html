@@ -1071,6 +1071,35 @@
             color: var(--off-text);
             font-weight: 900;
         }
+        .work-team-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 7px;
+        }
+        .work-team-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .work-team-chip {
+            flex: 1;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 4px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .work-team-chip.active {
+            border-color: var(--ot-border);
+            background: var(--ot-bg);
+            color: var(--ot-text);
+            font-weight: 900;
+        }
         .rest-chip[data-rest="reset"] {
             grid-column: 1 / -1;
             font-size: 12px;
@@ -1314,56 +1343,6 @@
 
         /* 앱 주소에서 열었을 때만 보이는 안내(.only-app) / 링크에서만 보이는 안내(.only-link) */
         html:not(.app-site) .only-app, html.app-site .only-link { display: none !important; }
-
-        /* 인쇄(PDF 출력) 최적화 */
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 8mm;
-            }
-            body {
-                background: #ffffff;
-                padding: 0;
-            }
-            .container {
-                box-shadow: none;
-                border: none;
-                padding: 0;
-                max-width: 100%;
-            }
-            .nav-btn, .util-btn, .today-btn, .control-bar, .summary-controls, .modal-overlay {
-                display: none !important;
-            }
-            .header {
-                margin-bottom: 8px;
-                padding-bottom: 6px;
-            }
-            h1 { font-size: 17px; }
-            .month-picker-trigger {
-                border: none;
-                background: transparent;
-                font-size: 16px;
-                padding: 0;
-            }
-            .summary-panel {
-                padding: 8px 10px;
-                margin-bottom: 8px;
-                background: #f8fafc !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .day-cell {
-                min-height: 78px;
-                padding: 4px;
-                break-inside: avoid;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .shift-badge, .mini-badge, .day-name, .holiday-name, .sys-tag {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        }
     </style>
 </head>
 <body>
@@ -1371,13 +1350,11 @@
 <div class="container">
     <div class="header">
         <div class="header-center">
-            <h1>코스모신소재 통합 근무·교대 분석 달력</h1>
-            <p class="subtitle">3조 3교대(단협·3주 역방향) vs 4조 3교대(5근2휴·1휴·2휴 20일 주기) 실시간 비교·집계</p>
+            <h1>코스모신소재 교대근무</h1>
         </div>
         <div class="header-right">
             <button class="util-btn hidden" id="a2hsBtn" title="휴대폰 홈 화면에 이 달력 아이콘 만들기">📲 홈 화면에 추가</button>
             <button class="util-btn" id="openAnnualBtn">📈 연간 3조·4조 비교</button>
-            <button class="util-btn secondary" id="printBtn" title="A4 가로 인쇄 또는 PDF 저장">🖨️ 인쇄</button>
         </div>
     </div>
 
@@ -1484,8 +1461,7 @@
     </div>
 
     <div class="footer">
-        <span>* 날짜 칸을 누르면 내 조 기준으로 연차·반차·잔업(근로시간·수당 자동 계산)과 메모를 기록하고, 공휴일 특근 ↔ 휴무를 하루씩 지정할 수 있습니다.</span>
-        <span class="footer-author">제작: 노사대책국장 김현철</span>
+        <span>* 날짜 칸을 누르면 내 조 기준으로 연차·반차·잔업(근로시간·수당 자동 계산)과 메모를 기록하고, 공휴일 특근 ↔ 휴무를 하루씩 지정할 수 있습니다. 3조가 쉬는 토·일·공휴일에는 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있습니다.</span>
     </div>
 </div>
 
@@ -1591,6 +1567,12 @@
                     <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무 (쉬는 부서)</button>
                     <button type="button" class="rest-chip hidden" data-rest="reset" id="restResetChip">↺ 원래대로 (달력 기본값)</button>
                 </div>
+                <div class="work-team-row hidden" id="workTeamRow">
+                    <span class="work-team-label">3조 특근 조</span>
+                    <button type="button" class="work-team-chip" data-wteam="A">A조</button>
+                    <button type="button" class="work-team-chip" data-wteam="B">B조</button>
+                    <button type="button" class="work-team-chip" data-wteam="C">C조</button>
+                </div>
             </div>
 
             <!-- 근태: 연차·반차·잔업 -->
@@ -1679,7 +1661,6 @@
                 getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }
             } });
         }
-        if (window.self !== window.top) document.getElementById('printBtn').style.display = 'none';
 
         // 휴대폰에서 '파일'로 열면 링크 주소로 자동 이동
         //  - 파일(content://)로 연 화면은 브라우저가 잠깐만 열 수 있어, 새로고침·탭 복원·바로가기 때
@@ -1796,7 +1777,7 @@
     let selectedDateStr = '';
     let selectedMemoCat = 'general';
 
-    // 날짜별 근무 지정 ('off' = 특근 → 휴무, 'work' = 휴무 → 특근 / 3조 3교대가 쉬는 공휴일), 날짜별 저장
+    // 날짜별 근무 지정 ('off' = 특근 → 휴무, 'work' = 휴무 → 특근(3조 전체), 'work:AC' = 고른 조만 / 3조 3교대가 쉬는 토·일·공휴일), 날짜별 저장
     const REST_KEY = 'cosmo_unified_restDays';
     let restDays = {};
     try { restDays = JSON.parse(localStorage.getItem(REST_KEY)) || {}; } catch (e) { restDays = {}; }
@@ -1937,6 +1918,22 @@
         return Boolean(name) && name.split('·').some(n => n === '설날' || n === '추석');
     }
 
+    // 날짜별 지정 값 → 특근 조 목록 ('work' = 3조 전체, 'work:AC' = A·C조만, 그 밖 = 없음)
+    function parseWorkTeams(choice) {
+        if (choice === 'work') return TEAMS_3.slice();
+        if (typeof choice === 'string' && choice.startsWith('work:')) {
+            return TEAMS_3.filter(t => choice.slice(5).includes(t));
+        }
+        return [];
+    }
+    // 특근 조 목록 → 저장 값 (전체면 'work', 없으면 '')
+    function makeWorkChoice(teams) {
+        const list = TEAMS_3.filter(t => teams.includes(t));
+        if (list.length === 0) return '';
+        if (list.length === TEAMS_3.length) return 'work';
+        return 'work:' + list.join('');
+    }
+
     // choiceOverride: 메모 창 미리보기용 ('off'=휴무 지정, 'work'=특근 지정, ''=기본, 생략=저장된 설정)
     function getDayAllInfo(date, choiceOverride, skipRecord) {
         const year = date.getFullYear();
@@ -1947,7 +1944,8 @@
         const saved = restDays[dateStr];
         const choice = (choiceOverride === undefined) ? (saved === true ? 'off' : (saved || '')) : choiceOverride;
         const wantRest = (choice === 'off');
-        const wantWork = (choice === 'work');
+        const workTeams3 = parseWorkTeams(choice);   // 휴무 → 특근 지정한 3조 조 (예: ['A','C'])
+        const wantWork = workTeams3.length > 0;
 
         // 3조 3교대
         const weekIndex3 = getWeekIndex3(date);
@@ -1967,24 +1965,24 @@
             isOt3 = true;
         }
         const baseOt3 = isOt3;
-        const canWork3 = isOff3 && Boolean(holidayName);   // 3조가 쉬는 공휴일은 특근으로 지정 가능
+        const canWork3 = isOff3;   // 3조가 쉬는 날(토·일·공휴일)은 조별로 특근 지정 가능 (긴급 특근)
         if (wantRest && isOt3) {   // 특근 → 휴무 지정
             isOt3 = false;
             isOff3 = true;
-        } else if (wantWork && canWork3) {   // 휴무 → 특근 지정
-            isOff3 = false;
-            isOt3 = true;
         }
+        const workOn3 = (wantWork && canWork3) ? workTeams3 : [];   // 휴무 → 특근 지정 (고른 조만)
 
         const shifts3 = {};
         TEAMS_3.forEach(team => {
-            const type = isOff3 ? 'off' : raw3[team];
+            const called = workOn3.includes(team);
+            const off = isOff3 && !called;
+            const type = off ? 'off' : raw3[team];
             shifts3[team] = {
                 type: type,
                 label: SHIFT_META[type].label,
                 short: SHIFT_META[type].short,
-                isOff: isOff3,
-                isOvertime: isOt3
+                isOff: off,
+                isOvertime: called || (!off && isOt3)
             };
         });
 
@@ -2010,7 +2008,7 @@
             };
         });
 
-        const canRest = baseOt3 || baseOt4 || canWork3;   // 특근이 있거나 3조가 쉬는 공휴일만 바꿀 수 있음
+        const canRest = baseOt3 || baseOt4 || canWork3;   // 특근이 있거나 3조가 쉬는 날(토·일·공휴일)만 바꿀 수 있음
         const isRest = canRest && wantRest;
         const isWork = wantWork && canWork3;
 
@@ -2030,7 +2028,7 @@
                 }
             });
         }
-        return { dayOfWeek, dateStr, holidayName, canRest, isRest, isWork, leave, overtime, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
+        return { dayOfWeek, dateStr, holidayName, canRest, canWork3, isRest, isWork, workTeams: isWork ? workOn3 : [], leave, overtime, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
     }
 
     // =========================================================
@@ -2699,7 +2697,7 @@
     }
 
     function createDayCell(date, isOtherMonth, todayStr) {
-        const { dayOfWeek, dateStr, holidayName, isRest, isWork, leave, overtime, s3, s4 } = getDayAllInfo(date);
+        const { dayOfWeek, dateStr, holidayName, isRest, isWork, workTeams, leave, overtime, s3, s4 } = getDayAllInfo(date);
         const isToday = (dateStr === todayStr);
 
         const cell = document.createElement('div');
@@ -2713,7 +2711,8 @@
         if (isRest) {
             dateHtml += `<span class="holiday-name rest" title="특근 → 휴무 지정">🏖️ ${holidayName || '휴무지정'}</span>`;
         } else if (isWork) {
-            dateHtml += `<span class="holiday-name work" title="휴무 → 특근 지정 (3조 3교대)">⚡ ${holidayName}</span>`;
+            const teamTxt = workTeams.length < TEAMS_3.length ? ` ${workTeams.join('·')}` : '';
+            dateHtml += `<span class="holiday-name work" title="휴무 → 특근 지정 (3조 3교대 ${workTeams.join('·')}조)">⚡ ${holidayName || '특근'}${teamTxt}</span>`;
         } else if (holidayName) {
             dateHtml += `<span class="holiday-name">${holidayName}</span>`;
         } else {
@@ -2991,7 +2990,7 @@
     // ---------------------------------------------------------
     const restSetting = document.getElementById('restSetting');
     let modalDateObj = null;
-    let modalRestInitial = '';   // 창을 열 때 저장돼 있던 지정 ('' 기본 / 'off' 휴무 / 'work' 특근)
+    let modalRestInitial = '';   // 창을 열 때 저장돼 있던 지정 ('' 기본 / 'off' 휴무 / 'work' 3조 전체 특근 / 'work:AC' 고른 조만 특근)
     let modalRestChoice = '';    // 지금 선택한 값
 
     function formatTeamList(teams, shiftsObj) {
@@ -3003,8 +3002,15 @@
     }
 
     function renderModalPreview() {
-        const { s3, s4 } = getDayAllInfo(modalDateObj, modalRestChoice);
-        const off3 = s3.shifts[TEAMS_3[0]].isOff;   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
+        const { s3, s4, canWork3 } = getDayAllInfo(modalDateObj, modalRestChoice);
+        const off3 = TEAMS_3.every(t => s3.shifts[t].isOff);   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
+        // 3조가 쉬는 날: 특근할 조를 조별로 선택
+        const teamRow = document.getElementById('workTeamRow');
+        teamRow.classList.toggle('hidden', !canWork3);
+        const picked = parseWorkTeams(modalRestChoice);
+        teamRow.querySelectorAll('.work-team-chip').forEach(c => {
+            c.classList.toggle('active', picked.includes(c.getAttribute('data-wteam')));
+        });
         modalSchedulePreview.innerHTML = `
             <div><strong>전체 · 3조</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>
             <div><strong>전체 · 4조</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>
@@ -3026,7 +3032,17 @@
     document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
         chip.addEventListener('click', () => {
             const key = chip.getAttribute('data-rest');
-            modalRestChoice = (key === 'reset') ? '' : key;   // 'work' / 'off' / '' (원래대로)
+            modalRestChoice = (key === 'reset') ? '' : key;   // 'work'(3조 전체) / 'off' / '' (원래대로)
+            renderModalPreview();
+        });
+    });
+    // 조별 특근: 누를 때마다 그 조만 특근 ↔ 해제
+    document.querySelectorAll('#workTeamRow .work-team-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const t = chip.getAttribute('data-wteam');
+            const cur = parseWorkTeams(modalRestChoice);
+            const next = cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t);
+            modalRestChoice = makeWorkChoice(next);
             renderModalPreview();
         });
     });
@@ -3052,10 +3068,10 @@
         document.getElementById('modalDateSub').innerHTML =
             `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${canRest ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
 
-        // 특근이 있는 날(또는 3조가 쉬는 공휴일)만 특근/휴무 선택 표시
+        // 특근이 있는 날(또는 3조가 쉬는 토·일·공휴일)만 특근/휴무 선택 표시
         restSetting.classList.toggle('hidden', !canRest);
         const savedChoice = restDays[dateStr];
-        modalRestInitial = savedChoice === true ? 'off' : (savedChoice === 'off' || savedChoice === 'work' ? savedChoice : '');
+        modalRestInitial = savedChoice === true ? 'off' : (savedChoice === 'off' ? 'off' : makeWorkChoice(parseWorkTeams(savedChoice)));
         modalRestChoice = modalRestInitial;
 
         // 저장된 근태·메모 불러오기
@@ -3093,7 +3109,7 @@
         if (modalLeave || modalOt) {
             if (!modalTeam) { updateAttUI('연차·반차·잔업을 넣을 내 조를 먼저 골라 주세요.'); return; }
             if (!getMyBaseShifts().some(m => !m.sh.isOff)) {
-                updateAttUI(`그날 ${modalTeam}조는 휴무라 연차·반차·잔업을 넣을 수 없어요. (휴일 근무는 위 '⚡ 특근'으로 지정)`);
+                updateAttUI(`그날 ${modalTeam}조는 휴무라 연차·반차·잔업을 넣을 수 없어요. (휴일 근무는 위 '이 날 근무'에서 특근 조를 지정)`);
                 return;
             }
         }
@@ -3293,10 +3309,6 @@
             }, true);
         });
     })();
-
-    document.getElementById('printBtn').addEventListener('click', () => {
-        window.print();
-    });
 
     hourUnitSelect.addEventListener('change', (e) => {
         shiftHourUnit = parseFloat(e.target.value);
