@@ -30,7 +30,7 @@ async def main():
         await pg.locator('#memoModal .modal-content').screenshot(path=OUT+'ot_modal_360.png')
         await pg.click('#saveMemoBtn'); print('   저장 후 칸:', await pg.evaluate(CELL,dAft)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ② 내 조 강조 A → 3조 오전 / 4조 야간 날 잔업 2h
-        await pg.click('.pin-btn[data-pin=A]')
+        await pg.evaluate("()=>document.getElementById('controlBar').classList.add('open')"); await pg.click('.pin-btn[data-pin=A]')   # 보기 설정 펼친 뒤
         await pg.evaluate(CLICK,dMor); await pg.click('#attRow [data-att=ot]'); await pg.click('#otHourRow [data-h="2"]')
         print('② 내 조:', await pg.evaluate(MINE)); print('   계산:', await pg.evaluate(MSG))
         await pg.fill('#memoInput','라인 정비'); await pg.click('#memoCatRow [data-cat=union]'); await pg.click('#saveMemoBtn')

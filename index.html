@@ -1351,6 +1351,91 @@
 
         /* 앱 주소에서 열었을 때만 보이는 안내(.only-app) / 링크에서만 보이는 안내(.only-link) */
         html:not(.app-site) .only-app, html.app-site .only-link { display: none !important; }
+
+        /* =========================================================
+           깔끔한 화이트 테마 (2026-12-17) — 위 기본 스타일을 덮어씀
+           ========================================================= */
+        :root {
+            --primary: #2f6fe4;
+            --primary-light: #4585fb;
+            --primary-soft: #eef4ff;
+            --today-color: #4585fb;
+            --bg-page: #f3f5f9;
+            --border-light: #edf0f4;
+        }
+        body { background-color: var(--bg-page); }
+        .container {
+            border: none;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+            border-radius: 20px;
+        }
+        .header { border-bottom: none; padding-bottom: 4px; margin-bottom: 12px; }
+        .header-center { text-align: left; display: flex; align-items: center; gap: 10px; }
+        .header-center::before {
+            content: ""; width: 10px; height: 26px; border-radius: 5px; flex: none;
+            background: linear-gradient(180deg, #4585fb 0%, #2f6fe4 100%);
+        }
+        h1 { color: #111827; font-size: 22px; font-weight: 900; letter-spacing: -0.6px; margin: 0; }
+        .util-btn { background: #ffffff; border: 1px solid #dfe4ec; color: #1f2937; border-radius: 999px; font-weight: 800; }
+        @media (hover: hover) { .util-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; } }
+
+        /* 보기 설정 (접기·펼치기) */
+        .control-bar { background: #ffffff; border: 1px solid var(--border-light); border-radius: 16px; padding: 4px 6px; gap: 0; }
+        .ctrl-toggle {
+            width: 100%; display: flex; align-items: center; gap: 8px; background: transparent; border: none;
+            padding: 9px 10px; cursor: pointer; font: inherit; color: #111827; text-align: left; border-radius: 12px;
+        }
+        .ctrl-toggle-title { font-size: 14px; font-weight: 900; flex: none; }
+        .ctrl-summary { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ctrl-caret { flex: none; font-size: 12px; color: #94a3b8; transition: transform 0.2s; }
+        .control-bar.open .ctrl-caret { transform: rotate(180deg); }
+        .ctrl-body { display: none; flex-direction: column; gap: 10px; padding: 6px 10px 12px; border-top: 1px solid var(--border-light); }
+        .control-bar.open .ctrl-body { display: flex; }
+        .control-label { color: #64748b; font-weight: 800; min-width: 64px; }
+
+        .mode-btn, .filter-btn, .pin-btn {
+            border: 1px solid #dfe4ec; background: #ffffff; color: #374151; border-radius: 999px;
+            box-shadow: none; font-weight: 700;
+        }
+        .mode-btn { padding: 7px 13px; }
+        .mode-btn.active[data-mode="BOTH"], .mode-btn.active[data-mode="3SHIFT"], .mode-btn.active[data-mode="4SHIFT"],
+        .filter-btn.active {
+            background: var(--primary); border-color: var(--primary); color: #ffffff; box-shadow: 0 2px 6px rgba(47, 111, 228, 0.25);
+        }
+        .pin-btn { padding: 5px 12px; }
+        .pin-btn.active { background: #fff7e6; border-color: #f5b041; color: #9a5b00; font-weight: 800; }
+        .segmented-toggle { background: #f1f4f8; border-radius: 999px; }
+        .seg-btn { border-radius: 999px; }
+        .seg-btn.active { color: var(--primary); }
+
+        /* 달 이동 */
+        .month-picker-trigger { background: transparent; border: none; font-size: 21px; color: #111827; }
+        .nav-btn { border-radius: 999px; border-color: #dfe4ec; }
+        .today-btn { background: var(--primary-soft); border: 1px solid #cfe0ff; color: var(--primary); border-radius: 999px; }
+
+        /* 달력 */
+        .calendar-grid { gap: 6px; }
+        .day-name { background: transparent !important; color: #6b7280; font-size: 13px; padding: 6px 0 4px; border-radius: 0; }
+        .day-name.sun { color: #ef4444; }
+        .day-name.sat { color: #3b82f6; }
+        .day-cell { border: 1px solid var(--border-light); border-radius: 12px; }
+        @media (hover: hover) { .day-cell:hover { border-color: #b9cffb; box-shadow: 0 4px 14px rgba(47, 111, 228, 0.10); } }
+        .day-cell.other-month { background: #fafbfc; opacity: 0.4; }
+        .day-cell.today { border: 2px solid var(--today-color); background: #f5f9ff; box-shadow: 0 0 0 3px rgba(69, 133, 251, 0.12); }
+        .summary-panel { border-radius: 16px; }
+
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            .container { border-radius: 0; box-shadow: none; padding: 12px 8px 20px; }
+            .header { padding: 2px 4px 0; gap: 8px; }
+            h1 { font-size: 19px; }
+            .header-center::before { height: 22px; width: 8px; }
+            .util-btn { font-size: 12.5px; padding: 7px 11px; }
+            .calendar-grid { gap: 3px; }
+            .day-cell { border-radius: 9px; }
+            .month-picker-trigger { font-size: 18px; }
+            .control-label { min-width: 0; }
+        }
     </style>
 </head>
 <body>
@@ -1366,7 +1451,13 @@
         </div>
     </div>
 
-    <div class="control-bar">
+    <div class="control-bar" id="controlBar">
+        <button type="button" class="ctrl-toggle" id="ctrlToggle" aria-expanded="false" aria-controls="ctrlBody">
+            <span class="ctrl-toggle-title">보기 설정</span>
+            <span class="ctrl-summary" id="ctrlSummary"></span>
+            <span class="ctrl-caret">▼</span>
+        </button>
+        <div class="ctrl-body" id="ctrlBody">
         <div class="control-row">
             <div class="control-group" id="modeFilter">
                 <span class="control-label">근무형태:</span>
@@ -1399,6 +1490,7 @@
                 <button class="pin-btn" data-pin="C">C조</button>
                 <button class="pin-btn" data-pin="D">D조</button>
             </div>
+        </div>
         </div>
     </div>
 
@@ -1434,17 +1526,6 @@
     </div>
     <div class="calendar-grid" id="calendarBody"></div>
 
-    <div class="legend">
-        <div class="legend-item"><span class="sys-tag s3">3조</span>&nbsp;3조 3교대</div>
-        <div class="legend-item"><span class="sys-tag s4">4조</span>&nbsp;4조 3교대</div>
-        <div class="legend-item"><div class="color-box" style="background:var(--morning-bg); border:1px solid var(--morning-border);"></div>오전/전 (06~14)</div>
-        <div class="legend-item"><div class="color-box" style="background:var(--afternoon-bg); border:1px solid var(--afternoon-border);"></div>오후/후 (14~22)</div>
-        <div class="legend-item"><div class="color-box" style="background:var(--night-bg); border:1px solid var(--night-border);"></div>야간/야 (22~06)</div>
-        <div class="legend-item"><div class="color-box" style="background:var(--off-bg); border:1px solid var(--off-border);"></div>휴무/휴</div>
-        <div class="legend-item"><div class="color-box" style="background:var(--ot-bg); border:1px solid var(--ot-border);"></div>휴일·특근 (1.5배)</div>
-        <div class="legend-item"><div class="color-box" style="background:#f8faff; border:2px solid var(--today-color);"></div>오늘</div>
-        <div class="legend-item"><div class="color-box" style="background:#ccfbf1; border:1px solid #14b8a6;"></div>🏖️ 특근→휴무 지정일</div>
-    </div>
 
     <!-- 월간 근무일수 및 특근·야간 자동 집계판 -->
     <div class="summary-panel" id="summaryPanel">
@@ -3563,6 +3644,41 @@
         window.addEventListener('load', scrollToToday);
     }
     window.addEventListener('pageshow', (e) => { if (e.persisted) goToday(); });
+</script>
+
+<script>
+// 보기 설정 접기·펼치기 (펼침 상태는 이 기기에 기억) + 지금 설정 요약
+(function () {
+    var bar = document.getElementById('controlBar');
+    var btn = document.getElementById('ctrlToggle');
+    var sum = document.getElementById('ctrlSummary');
+    if (!bar || !btn) return;
+    var KEY = 'cosmo_unified_ctrlOpen';
+    function setOpen(open) {
+        bar.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
+    }
+    function txt(sel) {
+        var el = bar.querySelector(sel);
+        return el ? el.textContent.replace(/[📊🔵🟣]/gu, '').trim() : '';
+    }
+    function updateSummary() {
+        var parts = [];
+        var mode = txt('.mode-btn.active'); if (mode) parts.push(mode);
+        var team = txt('.filter-btn.active'); if (team && team !== '전체 조') parts.push(team + '만');
+        var pin = bar.querySelector('.pin-btn.active');
+        if (pin && pin.getAttribute('data-pin') !== 'NONE') parts.push('내 조 ' + pin.textContent.trim());
+        sum.textContent = parts.join(' · ');
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setOpen(saved === '1');
+    btn.addEventListener('click', function () { setOpen(!bar.classList.contains('open')); });
+    bar.addEventListener('click', function (e) { if (e.target !== btn) setTimeout(updateSummary, 0); });
+    updateSummary();
+    setTimeout(updateSummary, 300);
+})();
 </script>
 </body>
 </html>
