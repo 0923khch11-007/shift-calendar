@@ -46,6 +46,6 @@ git -c push.negotiate=true push origin main
 - 사용자 데이터는 모두 각 기기의 localStorage 에만 저장됩니다. 키 이름을 바꾸면 기존 기록이 사라지니 바꾸지 않습니다.
   - `cosmo_unified_memo_v2_YYYY-MM-DD` : 날짜 기록 `{cat, text, team, leave('full'|'half'), ot{h, when('auto'|'day'|'night')}}` (예전 cat `leave`/`half` 도 읽음)
   - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off')
-  - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`
+  - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`, `cosmo_unified_leaveTotal`(연도별 연차 총 일수 `{"2026":15}`)
 - 아이폰 대응: 입력칸 글자 16px 이상, 마우스 올림 효과는 `@media (hover: hover)` 안에만, `-webkit-backdrop-filter` 함께 쓰기.
 - 음력 공휴일(설·추석·부처님오신날) 자료 `LUNAR_DAYS` 는 2026~2028년만 있습니다.
