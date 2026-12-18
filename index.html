@@ -1413,6 +1413,14 @@
         .month-picker-trigger { background: transparent; border: none; font-size: 21px; color: #111827; }
         .nav-btn { border-radius: 999px; border-color: #dfe4ec; }
         .today-btn { background: var(--primary-soft); border: 1px solid #cfe0ff; color: var(--primary); border-radius: 999px; }
+        .today-btn { white-space: nowrap; flex-shrink: 0; letter-spacing: -0.2px; }
+        #monthDisplay { white-space: nowrap; }
+        @media (max-width: 340px) {
+            .month-bar { gap: 4px; }
+            .month-picker-trigger { font-size: 16px; padding: 4px 4px; }
+            .month-bar .nav-btn { min-width: 40px; padding: 6px 8px; }
+            .today-btn { padding: 5px 8px; font-size: 12px; }
+        }
 
         /* 달력 */
         .calendar-grid { gap: 6px; }
@@ -1614,7 +1622,7 @@
                 <h4>1. 달력 보기</h4>
                 <ul>
                     <li><b>보기 설정</b>을 누르면 근무형태(3조·4조 동시 비교 / 3조만 / 4조만), 표기방식(상세·간략), 조별 선택, 내 조 강조를 바꿀 수 있어요. 고른 설정은 폰에 기억돼요.</li>
-                    <li>달력을 <b>좌우로 밀면</b> 이전·다음 달로 넘어가요. ◀ ▶ 버튼, <b>오늘</b> 버튼, 가운데 <b>년·월</b>을 눌러 원하는 달로 바로 갈 수도 있어요.</li>
+                    <li>달력을 <b>좌우로 밀면</b> 이전·다음 달로 넘어가요. ◀ ▶ 버튼, <b>오늘 날짜(예: 12/18(금))</b> 버튼, 가운데 <b>년·월</b>을 눌러 원하는 달로 바로 갈 수도 있어요.</li>
                 </ul>
             </section>
             <section>
@@ -2899,6 +2907,7 @@
         lastRenderedTodayStr = todayStr;
         
         document.getElementById('monthDisplay').textContent = `${year}년 ${month + 1}월`;
+        updateTodayBtn();
         
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-mode') === viewMode);
@@ -3109,6 +3118,17 @@
         });
 
         return cell;
+    }
+
+    // "오늘" 버튼 글자를 오늘 날짜로 표기 (예: 12/18(금)), 누르면 그대로 오늘로 이동
+    function updateTodayBtn() {
+        const btn = document.getElementById('todayBtn');
+        if (!btn) return;
+        const now = new Date();
+        const md = `${now.getMonth() + 1}/${now.getDate()}`;
+        const wd = ['일','월','화','수','목','금','토'][now.getDay()];
+        btn.textContent = `${md}(${wd})`;
+        btn.title = `오늘(${now.getFullYear()}년 ${md} ${wd}요일)이 있는 달로 이동`;
     }
 
     // 오늘이 있는 달을 표시하고 오늘 날짜 칸으로 이동
