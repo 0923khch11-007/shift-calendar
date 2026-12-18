@@ -1424,7 +1424,6 @@
         .today-badge { background-color: #1d4ed8; }
         .summary-panel { border-radius: 16px; }
 
-        .annual-open-row { margin: 12px 0 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .summary-modal { padding-top: 16px; }
         .summary-modal .summary-panel { background: none; border: none; border-radius: 0; padding: 0; margin: 0; }
         .summary-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%; }
@@ -1444,8 +1443,6 @@
         .help-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 8px; }
         .help-legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #334155; }
         .help-legend i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid; display: inline-block; }
-        .annual-open-btn { width: 100%; justify-content: center; min-height: 48px; font-size: 15px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
-        @media (max-width: 380px) { .annual-open-btn { font-size: 13.5px; } }
 
         @media (max-width: 768px) {
             body { padding: 0; }
@@ -1462,24 +1459,14 @@
 
         /* 하단 고정 바 (월간 집계 · 연간 비교 · 설명서) */
         body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
-        .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; pointer-events: none; }
-        .bottom-bar-inner { pointer-events: auto; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 auto; max-width: 640px; }
+        .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; }
+        .bottom-bar-inner { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 auto; max-width: 640px; }
         .bb-btn { border: none; background: none; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #374151; font-weight: 800; -webkit-tap-highlight-color: transparent; }
         .bb-btn svg { width: 24px; height: 24px; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-        /* 후보 1: 흰 바 · 아이콘 위 글자 아래 */
-        .bottom-bar.bb-1 { background: rgba(255,255,255,0.97); border-top: 1px solid #e5e9f0; box-shadow: 0 -4px 16px rgba(15,23,42,0.06); padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-        .bb-1 .bb-btn { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 12.5px; border-radius: 12px; }
-        .bb-1 .bb-btn:active { background: #eef4ff; }
-        /* 후보 2: 떠 있는 알약 */
-        .bottom-bar.bb-2 { padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
-        .bb-2 .bottom-bar-inner { max-width: 460px; background: rgba(255,255,255,0.97); border: 1px solid #e5e9f0; border-radius: 999px; box-shadow: 0 8px 24px rgba(15,23,42,0.16); padding: 5px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-        .bb-2 .bb-btn { flex-direction: column; gap: 2px; padding: 6px 0; font-size: 12px; border-radius: 999px; }
-        .bb-2 .bb-btn:active { background: #eef4ff; }
-        /* 후보 3: 파란 바 · 흰 아이콘 */
-        .bottom-bar.bb-3 { background: var(--primary); padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 16px rgba(37,99,235,0.18); }
-        .bb-3 .bb-btn { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 12.5px; color: #fff; border-radius: 12px; }
-        .bb-3 .bb-btn svg { stroke: #fff; }
-        .bb-3 .bb-btn:active { background: rgba(255,255,255,0.16); }
+        /* 흰 바 · 아이콘 위 글자 아래 */
+        .bottom-bar { background: rgba(255,255,255,0.97); border-top: 1px solid #e5e9f0; box-shadow: 0 -4px 16px rgba(15,23,42,0.06); padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+        .bb-btn { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 12.5px; border-radius: 12px; }
+        .bb-btn:active { background: #eef4ff; }
         @media print { .bottom-bar { display: none; } }
     </style>
 </head>
@@ -1575,7 +1562,7 @@
 </div>
 
 <!-- 하단 고정 바: 월간 집계 · 연간 비교 · 설명서 -->
-<nav class="bottom-bar bb-1" id="bottomBar" aria-label="바로가기">
+<nav class="bottom-bar" id="bottomBar" aria-label="바로가기">
     <div class="bottom-bar-inner">
         <button type="button" class="bb-btn" id="openSummaryBtn" aria-label="월간 자동 집계 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8M16 16.5v-6"/></svg><span>월간 집계</span></button>
         <button type="button" class="bb-btn" id="openAnnualBtn" aria-label="연간 3조·4조 비교 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4.5 16l5-5 3.5 3.5 7-7"/><path d="M15 7.5h5v5"/></svg><span>연간 비교</span></button>
