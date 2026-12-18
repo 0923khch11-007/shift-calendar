@@ -1494,6 +1494,9 @@
         .leave-bar.over > span { background: #dc2626; }
         .leave-card-sub { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.5; }
         .leave-card-sub.tip { color: #0f766e; }
+        .leave-card-pay { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #5eead4; font-size: 13px; font-weight: 800; color: #0f766e; }
+        .leave-card-pay b { font-size: 17px; color: #0f172a; margin-left: 4px; }
+        .leave-card-pay span { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; margin-top: 2px; }
         @media (max-width: 768px), (pointer: coarse) { .leave-input { font-size: 16px; width: 70px; } }
     </style>
 </head>
@@ -2008,6 +2011,7 @@
     // 연차 총 일수 (연도별 저장, 2026-12-18 추가) — { "2026": 15, ... }
     //  - 그해 값이 없으면 가장 가까운 이전 연도 값을 그대로 씀
     const LEAVE_TOTAL_KEY = 'cosmo_unified_leaveTotal';
+    const LEAVE_PAY_HOURS = 12;   // 남은 연차 1일 금액 환산: 8시간 × 1.5배 (사용자 기준 2026-12-18)
     let leaveTotals = {};
     try { leaveTotals = JSON.parse(localStorage.getItem(LEAVE_TOTAL_KEY) || '{}') || {}; } catch (e) { leaveTotals = {}; }
     function getLeaveTotal(year) {
@@ -2839,6 +2843,9 @@
             html = `<div class="leave-card"><div class="leave-card-top"><span class="leave-card-title">🌴 ${year}년 연차 · 총 ${fmtDays(lt.days)}일</span><span class="leave-card-remain${remain < 0 ? ' minus' : ''}">남은 ${fmtDays(remain)}<small>일</small></span></div>
                 <div class="leave-bar${remain < 0 ? ' over' : ''}"><span style="width:${pct}%"></span></div>
                 <div class="leave-card-sub">사용 ${fmtDays(used)}일 (${usedDetail})${remain < 0 ? ` · <b style="color:#dc2626">${fmtDays(-remain)}일 초과</b>` : ''}</div>
+                ${remain > 0 ? (hourlyWage > 0
+                    ? `<div class="leave-card-pay">💰 남은 연차 환산 <b>${formatKRW(remain * LEAVE_PAY_HOURS * hourlyWage)}</b><span>${fmtDays(remain)}일 × ${LEAVE_PAY_HOURS}시간(8h × 1.5배) × 시급 ${hourlyWage.toLocaleString('ko-KR')}원</span></div>`
+                    : `<div class="leave-card-sub tip">위 「통상시급」을 넣으면 남은 연차가 금액(1일 = 8시간 × 1.5배 = 12시간)으로 보여요.</div>`) : ''}
                 ${lt.from !== year ? `<div class="leave-card-sub tip">${lt.from}년에 넣은 ${fmtDays(lt.days)}일을 그대로 쓰는 중이에요. 올해 일수가 다르면 위 칸에 넣어 주세요.</div>` : ''}</div>`;
         }
         document.getElementById('summaryBody').insertAdjacentHTML('afterbegin', html);
