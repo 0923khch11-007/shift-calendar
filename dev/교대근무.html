@@ -1469,6 +1469,10 @@
         /* 하단 바로 여는 창: 닫기 버튼을 맨 아래 가운데에 고정 (엄지로 바로 누르기) */
         .modal-close-foot { position: sticky; bottom: -22px; margin: 14px -24px -22px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(255,255,255,0.85), #fff 35%); display: flex; justify-content: center; z-index: 5; }
         .btn-close-foot { min-width: 180px; min-height: 48px; font-size: 16px; font-weight: 800; border-radius: 999px; }
+        /* 연간 비교: 기준 연도·비교 대상 선택칸이 창 폭을 넘지 않게 */
+        .annual-controls .control-inline { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+        .annual-controls .control-inline label { flex: none; white-space: nowrap; }
+        .annual-controls .hour-unit-select { flex: 1 1 auto; min-width: 0; width: 100%; max-width: 100%; text-overflow: ellipsis; }
         @media print { .bottom-bar { display: none; } }
     </style>
 </head>
@@ -1842,11 +1846,11 @@
             <div class="control-inline">
                 <label for="annualTeamSelect">비교 대상:</label>
                 <select id="annualTeamSelect" class="hour-unit-select">
-                    <option value="AVG">전체 조 평균 (3조 평균 vs 4조 평균)</option>
-                    <option value="A">A조 (3조 A조 vs 4조 A조)</option>
-                    <option value="B">B조 (3조 B조 vs 4조 B조)</option>
-                    <option value="C">C조 (3조 C조 vs 4조 C조)</option>
-                    <option value="D">D조 (3조 평균 vs 4조 D조)</option>
+                    <option value="AVG">전체 조 평균</option>
+                    <option value="A">A조</option>
+                    <option value="B">B조</option>
+                    <option value="C">C조</option>
+                    <option value="D">D조 (3조는 평균)</option>
                 </select>
             </div>
         </div>
