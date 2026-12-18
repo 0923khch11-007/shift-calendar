@@ -1411,6 +1411,17 @@
         .month-picker-trigger { background: transparent; border: none; font-size: 21px; color: #111827; }
         .nav-btn { border-radius: 999px; border-color: #dfe4ec; }
         .today-btn { background: var(--primary-soft); border: 1px solid #cfe0ff; color: var(--primary); border-radius: 999px; }
+        .today-btn { white-space: nowrap; flex-shrink: 0; letter-spacing: -0.2px; }
+        .today-btn.two-line { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 3px 10px; border-radius: 12px; }
+        .today-btn.two-line .today-btn-top { font-size: 10px; font-weight: 700; opacity: .8; }
+        .today-btn.two-line .today-btn-date { font-size: 12.5px; }
+        #monthDisplay { white-space: nowrap; }
+        @media (max-width: 340px) {
+            .month-bar { gap: 4px; }
+            .month-picker-trigger { font-size: 16px; padding: 4px 4px; }
+            .month-bar .nav-btn { min-width: 40px; padding: 6px 8px; }
+            .today-btn { padding: 5px 8px; font-size: 12px; }
+        }
 
         /* 달력 */
         .calendar-grid { gap: 6px; }
@@ -2897,6 +2908,7 @@
         lastRenderedTodayStr = todayStr;
         
         document.getElementById('monthDisplay').textContent = `${year}년 ${month + 1}월`;
+        updateTodayBtn();
         
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-mode') === viewMode);
@@ -3107,6 +3119,22 @@
         });
 
         return cell;
+    }
+
+    // "오늘" 버튼 글자를 오늘 날짜로 표기 (예: 12/18(금)), 누르면 그대로 오늘로 이동
+    var TODAY_BTN_STYLE = window.TODAY_BTN_STYLE || 'A';
+    function updateTodayBtn() {
+        const btn = document.getElementById('todayBtn');
+        if (!btn) return;
+        const now = new Date();
+        const md = `${now.getMonth() + 1}/${now.getDate()}`;
+        const wd = ['일','월','화','수','목','금','토'][now.getDay()];
+        const st = window.TODAY_BTN_STYLE || TODAY_BTN_STYLE;
+        if (st === 'B') btn.textContent = `오늘 ${md}`;
+        else if (st === 'C') btn.innerHTML = `<span class="today-btn-top">오늘</span><span class="today-btn-date">${md}(${wd})</span>`;
+        else btn.textContent = `${md}(${wd})`;
+        btn.classList.toggle('two-line', st === 'C');
+        btn.title = `오늘(${now.getFullYear()}년 ${md} ${wd}요일)이 있는 달로 이동`;
     }
 
     // 오늘이 있는 달을 표시하고 오늘 날짜 칸으로 이동
