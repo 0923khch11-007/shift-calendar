@@ -1369,7 +1369,7 @@
         }
         .header { border-bottom: none; padding-bottom: 4px; margin-bottom: 12px; }
         .header-center { text-align: left; display: flex; align-items: center; gap: 10px; }
-        .header-center::before {
+        .header-center::before, .header-center::after {
             content: ""; width: 10px; height: 26px; border-radius: 5px; flex: none;
             background: linear-gradient(180deg, #4585fb 0%, #2f6fe4 100%);
         }
@@ -1448,7 +1448,7 @@
             .container { border-radius: 0; box-shadow: none; padding: 12px 8px 20px; }
             .header { padding: 2px 4px 0; gap: 8px; }
             h1 { font-size: 19px; }
-            .header-center::before { height: 22px; width: 8px; }
+            .header-center::before, .header-center::after { height: 22px; width: 8px; }
             .util-btn { font-size: 12.5px; padding: 7px 11px; }
             .calendar-grid { gap: 3px; }
             .day-cell { border-radius: 9px; }
@@ -1478,7 +1478,8 @@
         .header-center { grid-column: 2; justify-content: center; }
         .header-right { grid-column: 3; justify-self: end; flex-wrap: nowrap; }
         .header-right .util-btn { white-space: nowrap; }
-        @media (max-width: 400px) { .header-right .util-btn { font-size: 11.5px; padding: 5px 7px; } h1 { font-size: 17.5px; } .header-center { gap: 7px; } }
+        @media (max-width: 440px) { .header-center { gap: 6px; } .header-center::before, .header-center::after { width: 6px; } }
+        @media (max-width: 400px) { .header-right .util-btn { font-size: 11.5px; padding: 5px 7px; } h1 { font-size: 17px; } .header-center { gap: 5px; } }
         @media print { .bottom-bar { display: none; } }
     </style>
 </head>
