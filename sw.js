@@ -1,5 +1,5 @@
 // 교대근무 앱: 인터넷이 끊겨도 열리게 저장 (새 버전은 인터넷 연결 시 바로 반영)
-const CACHE = 'shift-calendar-cab3e1ed95';
+const CACHE = 'shift-calendar-6dd0ef304f';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
