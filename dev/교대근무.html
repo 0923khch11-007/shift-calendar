@@ -1539,10 +1539,11 @@
         :root { --primary: #3182f6; --primary-light: #4593fc; --primary-soft: #e8f3ff; --today-color: #3182f6; --bg-page: #f2f4f6; --surface: #f2f4f6; }
         body { background: var(--bg-page); }
         .container { background: var(--bg-page); box-shadow: none; border: none; }
-        /* 제목 줄은 '앱 설치' 버튼이 보일 때만 (제목은 오늘 카드 안에 표시) */
-        .header { margin-bottom: 8px; }
-        .header h1, .header-center::before, .header-center::after { display: none; }
-        .header:has(#a2hsBtn.hidden) { display: none; }
+        /* 제목 줄: 오늘 카드 위 가운데 (위로 밀면 카드와 함께 사라짐), 오른쪽에 '앱 설치' 버튼(설치 전만) */
+        .header { margin: 2px 0 9px; padding: 0; gap: 6px; }
+        .header h1 { font-size: 16px; font-weight: 900; color: #191f28; letter-spacing: -.4px; }
+        .header-center { gap: 7px; }
+        .header-center::before, .header-center::after { width: 5px; height: 16px; border-radius: 3px; background: #3182f6; }
         .util-btn { background: #fff; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); color: #3182f6; }
         /* 오늘 근무 카드 (두 줄, 위로 밀면 사라짐) */
         .hero { position: relative; z-index: 61; margin: 0 0 6px; background: linear-gradient(135deg, #3182f6 0%, #1b64da 100%); border-radius: 18px; padding: 11px 14px 12px; color: #fff; box-shadow: 0 6px 18px rgba(49,130,246,.26); cursor: pointer; -webkit-tap-highlight-color: transparent; }
