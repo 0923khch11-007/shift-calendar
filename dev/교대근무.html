@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>교대근무</title>
     <meta name="claude:search" content="3조 3교대와 4조 3교대 근무표를 한 화면에서 비교하는 교대근무 달력. 조별 오전·오후·야간·휴무, 공휴일 특근과 날짜별 특근→휴무 전환, 휴대폰에서 좌우로 밀어 달 넘기기, 월간·연간 수당시간 집계, 날짜별 메모, 휴대폰 홈 화면 추가 안내. 교대근무표, 근무달력, shift calendar.">
     <meta name="application-name" content="교대근무">
@@ -14,6 +14,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
     <style>
         :root {
+            /* 폰 화면 위(상태 표시줄)·아래(뒤로가기·홈 버튼) 가림 방지 여백 — 설치 앱에서 값이 0으로 오는 폰은 아래 스크립트가 채움 */
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
             --primary: #3730a3;
             --primary-light: #4f46e5;
             --primary-soft: #eef2ff;
@@ -1021,7 +1024,7 @@
 
         .memo-actions {
             display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px;
-            padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            padding: 12px 18px calc(12px + var(--sab));
             border-top: 1px solid #e2e8f0; background: #ffffff; margin: 0;
         }
         .memo-actions .btn-modal { min-height: 46px; font-size: 15px; margin: 0; }
@@ -1482,24 +1485,24 @@
         /* 보기 설정을 펼쳐도 화면을 다 가리지 않게: 펼친 내용은 안에서 스크롤 */
         .top-sticky .control-bar.open .ctrl-body { max-height: 42vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         @media (max-width: 768px) {
-            .top-sticky { margin: -12px -8px 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 8px 2px; border-radius: 0; }
+            .top-sticky { margin: -12px -8px 0; padding: calc(12px + var(--sat)) 8px 2px; border-radius: 0; }
             .top-sticky .header { margin-bottom: 8px; }
         }
         /* 가로로 눕힌 폰처럼 화면 높이가 낮으면 고정하지 않음 (달력이 안 보일 만큼 가려지므로) */
         @media (max-height: 520px) { .top-sticky { position: static; box-shadow: none; } }
 
         /* 하단 고정 바 (월간 집계 · 연간 비교 · 설명서) */
-        body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+        body { padding-bottom: calc(76px + var(--sab)); }
         .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; }
         .bottom-bar-inner { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 auto; max-width: 640px; }
         .bb-btn { border: none; background: none; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #374151; font-weight: 800; -webkit-tap-highlight-color: transparent; }
         .bb-btn svg { width: 24px; height: 24px; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
         /* 흰 바 · 아이콘 위 글자 아래 */
-        .bottom-bar { background: rgba(255,255,255,0.97); border-top: 1px solid #e5e9f0; box-shadow: 0 -4px 16px rgba(15,23,42,0.06); padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+        .bottom-bar { background: rgba(255,255,255,0.97); border-top: 1px solid #e5e9f0; box-shadow: 0 -4px 16px rgba(15,23,42,0.06); padding: 4px 8px calc(4px + var(--sab)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
         .bb-btn { flex-direction: column; gap: 3px; padding: 7px 0; font-size: 12.5px; border-radius: 12px; }
         .bb-btn:active { background: #eef4ff; }
         /* 하단 바로 여는 창: 닫기 버튼을 맨 아래 가운데에 고정 (엄지로 바로 누르기) */
-        .modal-close-foot { position: sticky; bottom: -22px; margin: 14px -24px -22px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(255,255,255,0.85), #fff 35%); display: flex; justify-content: center; z-index: 5; }
+        .modal-close-foot { position: sticky; bottom: -22px; margin: 14px -24px -22px; padding: 10px 16px calc(12px + var(--sab)); background: linear-gradient(to bottom, rgba(255,255,255,0.85), #fff 35%); display: flex; justify-content: center; z-index: 5; }
         .btn-close-foot { min-width: 180px; min-height: 48px; font-size: 16px; font-weight: 800; border-radius: 999px; }
         /* 연간 비교: 기준 연도·비교 대상 선택칸이 창 폭을 넘지 않게 */
         .annual-controls .control-inline { flex: 1 1 auto; min-width: 0; max-width: 100%; }
@@ -1530,13 +1533,99 @@
         .leave-card-pay b { font-size: 17px; color: #0f172a; margin-left: 4px; }
         .leave-card-pay span { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; margin-top: 2px; }
         @media (max-width: 768px), (pointer: coarse) { .leave-input { font-size: 16px; width: 70px; } }
+        /* =========================================================
+           카드형 모던 테마 (2026-12-20) — 위 스타일을 덮어씀
+           ========================================================= */
+        :root { --primary: #3182f6; --primary-light: #4593fc; --primary-soft: #e8f3ff; --today-color: #3182f6; --bg-page: #f2f4f6; --surface: #f2f4f6; }
+        body { background: var(--bg-page); }
+        .container { background: var(--bg-page); box-shadow: none; border: none; }
+        /* 제목 줄은 '앱 설치' 버튼이 보일 때만 (제목은 오늘 카드 안에 표시) */
+        .header { margin-bottom: 8px; }
+        .header h1, .header-center::before, .header-center::after { display: none; }
+        .header:has(#a2hsBtn.hidden) { display: none; }
+        .util-btn { background: #fff; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); color: #3182f6; }
+        /* 오늘의 근무 카드 */
+        .hero { position: relative; z-index: 61; margin: 0 0 6px; background: linear-gradient(135deg, #3182f6 0%, #1b64da 100%); border-radius: 22px; padding: 14px 16px 16px; color: #fff; box-shadow: 0 8px 24px rgba(49,130,246,.28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .hero:active { transform: scale(.99); }
+        .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .hero-brand { font-size: 12px; font-weight: 800; opacity: .8; }
+        .hero-date { font-size: 12.5px; font-weight: 700; opacity: .95; display: inline-flex; align-items: center; gap: 6px; }
+        .hero-hol { background: rgba(255,255,255,.22); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 800; }
+        .hero-title { font-size: 19px; font-weight: 800; letter-spacing: -.4px; margin: 4px 0 10px; }
+        .hero-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .hero-rows.one { grid-template-columns: 1fr; }
+        .hero-box { background: rgba(255,255,255,.15); border-radius: 15px; padding: 8px 9px 9px; }
+        .hero-box-title { font-size: 11.5px; font-weight: 800; opacity: .85; margin-bottom: 6px; }
+        .hero-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .hero-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #191f28; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 3px 9px 3px 4px; line-height: 1.25; }
+        .hero-chip b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 10.5px; color: #fff; background: #64748b; }
+        .hero-chip.morning b { background: var(--morning-ink); }
+        .hero-chip.afternoon b { background: var(--afternoon-ink); }
+        .hero-chip.night b { background: var(--night-ink); }
+        .hero-chip.off { background: rgba(255,255,255,.22); color: #fff; }
+        .hero-chip.off b { background: rgba(255,255,255,.3); }
+        .hero-chip.leave { background: #ccfbf1; color: #0f766e; }
+        .hero-chip.leave b { background: #14b8a6; }
+        .hero-chip.ot { background: #fff1f1; color: #dc2626; }
+        .hero-chip.mine { box-shadow: 0 0 0 2px #fbbf24; }
+        /* 상단 고정 영역 */
+        .top-sticky { background: var(--bg-page); margin: 0 -28px; padding: 8px 28px 2px; border-radius: 0; }
+        .top-sticky.stuck { box-shadow: 0 6px 14px -10px rgba(0,0,0,.25); }
+        .control-bar { background: #fff; border: none; border-radius: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.04) !important; }
+        .month-bar { background: #fff; border-radius: 18px; padding: 8px 6px; box-shadow: 0 2px 10px rgba(0,0,0,.04); margin-top: 8px; }
+        .top-sticky .month-bar { margin-bottom: 6px; }
+        .month-picker-trigger { font-weight: 800; color: #191f28; }
+        .nav-btn { background: #f2f4f6; border: none; }
+        .today-btn { background: #3182f6; border: none; border-radius: 14px; box-shadow: 0 4px 12px rgba(49,130,246,.35); }
+        @media (hover: hover) { .today-btn:hover { background: #1b64da; } }
+        .today-btn:active { background: #1b64da; }
+        /* 달력 */
+        .day-name { font-size: 12px; color: #8b95a1; }
+        .day-name.sun { color: #f04452; }
+        .day-name.sat { color: #3182f6; }
+        .calendar-grid { gap: 5px; }
+        .day-cell { border: none; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 4px 12px rgba(0,0,0,.03); }
+        @media (hover: hover) { .day-cell:hover { box-shadow: 0 6px 18px rgba(49,130,246,.15); } }
+        .day-cell.other-month { background: #fff; opacity: .38; }
+        .date-number { font-weight: 800; color: #191f28; }
+        .date-number.sun { color: #f04452; }
+        .date-number.sat { color: #3182f6; }
+        .day-cell.today { border: none; background: linear-gradient(180deg, #e8f3ff 0%, #fff 55%); box-shadow: 0 0 0 2px #3182f6, 0 8px 20px rgba(49,130,246,.25); }
+        .holiday-name { border-radius: 999px; background: #fff0f1; color: #f04452; }
+        .holiday-name.rest { background: #e6fbf6; color: #0f766e; }
+        .holiday-name.work { background: #f04452; color: #fff; }
+        .dual-col { background: #f9fafb; border: none; border-radius: 10px; }
+        .dual-col.s3, .dual-col.s4 { border-top: none; }
+        .dual-col-title { border-radius: 999px; font-size: 9.5px; }
+        .dual-col.s3 .dual-col-title { background: #e8f3ff; color: #1b64da; }
+        .dual-col.s4 .dual-col-title { background: #f3eaff; color: #7c3aed; }
+        .mini-badge { border-radius: 999px; }
+        .mini-badge.overtime { border-radius: 9px; border: none; box-shadow: 0 2px 6px rgba(220,38,38,.28); }
+        .shift-badge { border-radius: 10px; }
+        /* 창 (날짜·월간 집계·연간 비교·설명서) */
+        .modal-content { border-radius: 24px; border: none; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+        .btn-modal, .btn-close-foot { border-radius: 14px; }
+        /* 떠 있는 하단 바 */
+        body { padding-bottom: calc(100px + var(--sab)); }
+        .bottom-bar { left: 0; right: 0; margin: 0 auto; width: min(640px, calc(100% - 24px)); bottom: calc(10px + var(--sab)); padding: 4px 8px; border-radius: 22px; border: none; background: rgba(255,255,255,.96); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+        .bottom-bar-inner { max-width: 616px; }
+        .bb-btn { color: #4e5968; }
+        .bb-btn svg { stroke: #3182f6; }
+        .bb-btn:active { background: #e8f3ff; }
+        @media (max-width: 768px) {
+            .container { padding-top: calc(10px + var(--sat)); }
+            .hero { margin: 0 2px 6px; }
+            /* 위에 붙었을 때 상태 표시줄 밑으로 내용이 들어가지 않게 (가만히 있을 땐 오늘 카드 아래에 겹쳐 숨음) */
+            .top-sticky { margin: calc(-1 * var(--sat)) -8px 0; padding: calc(6px + var(--sat)) 8px 2px; }
+        }
+        @media (max-width: 400px) { .hero-chip { font-size: 11.5px; padding-right: 7px; } .hero-chips { gap: 4px; } }
+        @media print { .hero { display: none; } }
     </style>
 </head>
 <body>
 
 <div class="container">
     <!-- 상단 고정 영역: 제목 · 보기 설정 · 달 이동 (스크롤해도 위에 멈춰 있음) -->
-    <div class="top-sticky" id="topSticky">
     <div class="header">
         <div class="header-center">
             <h1>코스모신소재 교대근무</h1>
@@ -1546,6 +1635,10 @@
         </div>
     </div>
 
+    <!-- 오늘의 근무 카드 (누르면 오늘로 이동) -->
+    <div class="hero" id="heroCard" role="button" tabindex="0" title="오늘 날짜로 이동"></div>
+
+    <div class="top-sticky" id="topSticky">
     <div class="control-bar" id="controlBar">
         <button type="button" class="ctrl-toggle" id="ctrlToggle" aria-expanded="false" aria-controls="ctrlBody">
             <svg class="ctrl-icon" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="gearMask"><rect width="100" height="100" fill="#fff"/><circle cx="50.0" cy="17.0" r="5.2" fill="#000"/><circle cx="66.5" cy="21.4" r="5.2" fill="#000"/><circle cx="78.6" cy="33.5" r="5.2" fill="#000"/><circle cx="83.0" cy="50.0" r="5.2" fill="#000"/><circle cx="78.6" cy="66.5" r="5.2" fill="#000"/><circle cx="66.5" cy="78.6" r="5.2" fill="#000"/><circle cx="50.0" cy="83.0" r="5.2" fill="#000"/><circle cx="33.5" cy="78.6" r="5.2" fill="#000"/><circle cx="21.4" cy="66.5" r="5.2" fill="#000"/><circle cx="17.0" cy="50.0" r="5.2" fill="#000"/><circle cx="21.4" cy="33.5" r="5.2" fill="#000"/><circle cx="33.5" cy="21.4" r="5.2" fill="#000"/></mask></defs><rect x="2" y="2" width="96" height="96" rx="30" fill="#232838"/><circle cx="50" cy="50" r="34" fill="#eef0f3" mask="url(#gearMask)"/><circle cx="50" cy="50" r="21" fill="#9a9ca1"/><circle cx="50" cy="50" r="15.5" fill="#232838"/><g stroke="#9a9ca1" stroke-width="5" stroke-linecap="round"><line x1="39" y1="39" x2="61" y2="61"/><line x1="61" y1="39" x2="39" y2="61"/></g><circle cx="50" cy="50" r="7" fill="#9a9ca1"/><circle cx="50" cy="50" r="3.6" fill="#232838"/></svg>
@@ -2932,6 +3025,7 @@
         
         document.getElementById('monthDisplay').textContent = `${year}년 ${month + 1}월`;
         updateTodayBtn();
+        renderHero();
         
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-mode') === viewMode);
@@ -3145,6 +3239,32 @@
     }
 
     // "오늘" 버튼 글자를 오늘 날짜로 표기 (예: 12/18(금)), 누르면 그대로 오늘로 이동
+    // 오늘의 근무 카드: 오늘 3조·4조 근무 (보기 설정의 근무형태·내 조 반영)
+    function renderHero() {
+        const el = document.getElementById('heroCard');
+        if (!el) return;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const info = getDayAllInfo(today);
+        const wd = ['일','월','화','수','목','금','토'][today.getDay()];
+        const chip = (team, sh) => {
+            let cls = sh.isOff ? 'off' : sh.type;
+            let label = sh.label;
+            if (sh.leave === 'full') { cls = 'leave'; label = '연차'; }
+            else if (sh.leave === 'half') { label += '·반차'; }
+            if (sh.isOvertime && !sh.isOff && sh.leave !== 'full') { cls += ' ot'; label += ' 특근'; }
+            if (pinnedTeam === team) cls += ' mine';
+            return `<span class="hero-chip ${cls}"><b>${team}</b>${label}</span>`;
+        };
+        const box = (title, teams, map) => `<div class="hero-box"><div class="hero-box-title">${title}</div><div class="hero-chips">${teams.map(t => chip(t, map[t])).join('')}</div></div>`;
+        const boxes = [];
+        if (viewMode !== '4SHIFT') boxes.push(box('3조 3교대', TEAMS_3, info.s3.shifts));
+        if (viewMode !== '3SHIFT') boxes.push(box('4조 3교대', TEAMS_4, info.s4.shifts));
+        const hol = info.holidayName ? `<span class="hero-hol">${info.holidayName}</span>` : '';
+        el.innerHTML = `<div class="hero-top"><span class="hero-brand">코스모신소재 교대근무</span><span class="hero-date">${today.getMonth() + 1}월 ${today.getDate()}일 ${wd}요일${hol}</span></div>`
+            + `<div class="hero-title">오늘의 근무</div><div class="hero-rows${boxes.length === 1 ? ' one' : ''}">${boxes.join('')}</div>`;
+    }
+
     function updateTodayBtn() {
         const btn = document.getElementById('todayBtn');
         if (!btn) return;
@@ -3176,6 +3296,13 @@
         const barHeight = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
         window.scrollTo(0, Math.max(0, top - barHeight - Math.max(8, (window.innerHeight - barHeight - rect.height) / 2)));
     }
+
+    (function () {
+        const hero = document.getElementById('heroCard');
+        if (!hero) return;
+        hero.addEventListener('click', goToday);
+        hero.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToday(); } });
+    })();
 
     // 자정(00:00) 경과 및 화면 복귀 시 날짜가 바뀌었으면 오늘 보기로 전환
     function checkDateChange() {
@@ -4001,6 +4128,28 @@
     bar.addEventListener('click', function (e) { if (e.target !== btn) setTimeout(updateSummary, 0); });
     updateSummary();
     setTimeout(updateSummary, 300);
+})();
+</script>
+
+<script>
+// 설치 앱(홈 화면 아이콘)이 화면 끝까지 그려지는데 폰이 가림 여백을 0으로 알려주는 경우(일부 갤럭시):
+// 상태 표시줄·뒤로가기/홈 버튼 높이만큼 기본 여백을 넣어 제목과 하단 바가 가려지지 않게 함
+(function () {
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (!standalone) return;
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+    document.body.appendChild(probe);
+    function check() {
+        var cs = getComputedStyle(probe);
+        var t = parseFloat(cs.paddingTop) || 0, b = parseFloat(cs.paddingBottom) || 0;
+        var full = window.innerHeight >= screen.height - 4;   // 화면 전체(상태 표시줄·버튼 영역 포함)에 그려지는지
+        var r = document.documentElement.style;
+        if (full && t < 1) r.setProperty('--sat', '28px'); else r.removeProperty('--sat');
+        if (full && b < 1) r.setProperty('--sab', '48px'); else r.removeProperty('--sab');
+    }
+    check();
+    window.addEventListener('resize', check);
 })();
 </script>
 
