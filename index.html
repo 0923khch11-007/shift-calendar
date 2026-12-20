@@ -1546,25 +1546,20 @@
         .header h1, .header-center::before, .header-center::after { display: none; }
         .header:has(#a2hsBtn.hidden) { display: none; }
         .util-btn { background: #fff; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); color: #3182f6; }
-        /* 오늘의 근무 카드 */
-        .hero { position: relative; z-index: 61; margin: 0 0 6px; background: linear-gradient(135deg, #3182f6 0%, #1b64da 100%); border-radius: 22px; padding: 14px 16px 16px; color: #fff; box-shadow: 0 8px 24px rgba(49,130,246,.28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        /* 오늘 근무 카드 (두 줄, 위로 밀면 사라짐) */
+        .hero { position: relative; z-index: 61; margin: 0 0 6px; background: linear-gradient(135deg, #3182f6 0%, #1b64da 100%); border-radius: 18px; padding: 11px 14px 12px; color: #fff; box-shadow: 0 6px 18px rgba(49,130,246,.26); cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .hero:active { transform: scale(.99); }
-        .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .hero-brand { font-size: 12px; font-weight: 800; opacity: .8; }
-        .hero-date { font-size: 12.5px; font-weight: 700; opacity: .95; display: inline-flex; align-items: center; gap: 6px; }
-        .hero-hol { background: rgba(255,255,255,.22); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 800; }
-        .hero-title { font-size: 19px; font-weight: 800; letter-spacing: -.4px; margin: 4px 0 10px; }
-        .hero-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .hero-rows.one { grid-template-columns: 1fr; }
-        .hero-box { background: rgba(255,255,255,.15); border-radius: 15px; padding: 8px 9px 9px; }
-        .hero-box-title { font-size: 11.5px; font-weight: 800; opacity: .85; margin-bottom: 6px; }
-        .hero-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-        .hero-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #191f28; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 3px 9px 3px 4px; line-height: 1.25; }
-        .hero-chip b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 10.5px; color: #fff; background: #64748b; }
+        .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+        .hero-title { font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+        .hero-date { font-size: 12.5px; font-weight: 700; opacity: .92; text-align: right; }
+        .hero-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .hero-sys { flex: none; width: 28px; font-size: 11.5px; font-weight: 800; opacity: .85; }
+        .hero-chip { display: inline-flex; align-items: center; gap: 3px; background: #fff; color: #191f28; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 2px 8px 2px 3px; line-height: 1.3; }
+        .hero-chip b { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 10px; color: #fff; background: #64748b; }
         .hero-chip.morning b { background: var(--morning-ink); }
         .hero-chip.afternoon b { background: var(--afternoon-ink); }
         .hero-chip.night b { background: var(--night-ink); }
-        .hero-chip.off { background: rgba(255,255,255,.22); color: #fff; }
+        .hero-chip.off { background: rgba(255,255,255,.2); color: #fff; }
         .hero-chip.off b { background: rgba(255,255,255,.3); }
         .hero-chip.leave { background: #ccfbf1; color: #0f766e; }
         .hero-chip.leave b { background: #14b8a6; }
@@ -1620,7 +1615,7 @@
             /* 위에 붙었을 때 상태 표시줄 밑으로 내용이 들어가지 않게 (가만히 있을 땐 오늘 카드 아래에 겹쳐 숨음) */
             .top-sticky { margin: calc(-1 * var(--sat)) -8px 0; padding: calc(6px + var(--sat)) 8px 2px; }
         }
-        @media (max-width: 400px) { .hero-chip { font-size: 11.5px; padding-right: 7px; } .hero-chips { gap: 4px; } }
+        @media (max-width: 360px) { .hero-chip { font-size: 11px; padding-right: 6px; } .hero-line { gap: 4px; } }
         @media print { .hero { display: none; } }
         /* 주(週) 사이 구분 (2026-12-20): 칸 테두리 + 주 간격 + 한 주 걸러 연한 파랑 바탕 */
         .calendar-grid { row-gap: 14px; }
@@ -1635,6 +1630,8 @@
         #calendarBody > .day-cell.other-month { background: #fff; }
         #calendarBody > .day-cell.today { border: 2px solid #3182f6; background: linear-gradient(180deg, #e8f3ff 0%, #fff 55%); box-shadow: 0 8px 20px rgba(49,130,246,.25); }
         @media (max-width: 768px) { .calendar-grid { row-gap: 12px; } }
+        /* 좁은 폰: 테두리가 생긴 만큼 칸 안 여백을 줄여 '오전' 등이 두 줄로 꺾이지 않게 */
+        @media (max-width: 400px) { .day-cell { padding: 3px 2px; } .dual-col { padding: 2px; } .mini-badge { padding: 2px 3px; letter-spacing: -0.5px; } }
     </style>
 </head>
 <body>
@@ -3254,7 +3251,7 @@
     }
 
     // "오늘" 버튼 글자를 오늘 날짜로 표기 (예: 12/18(금)), 누르면 그대로 오늘로 이동
-    // 오늘의 근무 카드: 오늘 3조·4조 근무 (보기 설정의 근무형태·내 조 반영)
+    // 오늘 근무 카드 (두 줄): 오늘 3조·4조 근무 (보기 설정의 근무형태·내 조 반영)
     function renderHero() {
         const el = document.getElementById('heroCard');
         if (!el) return;
@@ -3267,17 +3264,15 @@
             let label = sh.label;
             if (sh.leave === 'full') { cls = 'leave'; label = '연차'; }
             else if (sh.leave === 'half') { label += '·반차'; }
-            if (sh.isOvertime && !sh.isOff && sh.leave !== 'full') { cls += ' ot'; label += ' 특근'; }
+            if (sh.isOvertime && !sh.isOff && sh.leave !== 'full') { cls += ' ot'; label += '(특)'; }
             if (pinnedTeam === team) cls += ' mine';
             return `<span class="hero-chip ${cls}"><b>${team}</b>${label}</span>`;
         };
-        const box = (title, teams, map) => `<div class="hero-box"><div class="hero-box-title">${title}</div><div class="hero-chips">${teams.map(t => chip(t, map[t])).join('')}</div></div>`;
-        const boxes = [];
-        if (viewMode !== '4SHIFT') boxes.push(box('3조 3교대', TEAMS_3, info.s3.shifts));
-        if (viewMode !== '3SHIFT') boxes.push(box('4조 3교대', TEAMS_4, info.s4.shifts));
-        const hol = info.holidayName ? `<span class="hero-hol">${info.holidayName}</span>` : '';
-        el.innerHTML = `<div class="hero-top"><span class="hero-brand">코스모신소재 교대근무</span><span class="hero-date">${today.getMonth() + 1}월 ${today.getDate()}일 ${wd}요일${hol}</span></div>`
-            + `<div class="hero-title">오늘의 근무</div><div class="hero-rows${boxes.length === 1 ? ' one' : ''}">${boxes.join('')}</div>`;
+        const line = (name, teams, map) => `<div class="hero-line"><span class="hero-sys">${name}</span>${teams.map(t => chip(t, map[t])).join('')}</div>`;
+        let html = `<div class="hero-top"><span class="hero-title">오늘 근무</span><span class="hero-date">${today.getMonth() + 1}/${today.getDate()}(${wd})${info.holidayName ? ' · ' + info.holidayName : ''}</span></div>`;
+        if (viewMode !== '4SHIFT') html += line('3조', TEAMS_3, info.s3.shifts);
+        if (viewMode !== '3SHIFT') html += line('4조', TEAMS_4, info.s4.shifts);
+        el.innerHTML = html;
     }
 
     function updateTodayBtn() {
