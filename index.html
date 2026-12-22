@@ -15,19 +15,16 @@
     <link rel="manifest" href="manifest.webmanifest">
     <script>window.SHIFT_APP_SITE = true;</script>
     <script>
-    // 화면 모드(라이트·야간·자동): 화면이 그려지기 전에 먼저 적용해 번쩍임을 막음
+    // 화면 모드(라이트·야간): 화면이 그려지기 전에 먼저 적용해 번쩍임을 막음
     (function () {
         var KEY = 'cosmo_unified_screenMode', mode = 'light';
         try { mode = localStorage.getItem(KEY) || 'light'; } catch (e) {}
-        if (['light', 'night', 'auto'].indexOf(mode) < 0) mode = 'light';
-        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        if (mode !== 'night') mode = 'light';   // 예전에 '자동'을 골라 둔 폰은 라이트로
         function apply() {
-            var night = mode === 'night' || (mode === 'auto' && !!mq && mq.matches);
+            var night = mode === 'night';
             document.documentElement.setAttribute('data-screen', night ? 'night' : 'light');
             document.querySelector('meta[name="theme-color"]').setAttribute('content', night ? '#0f141d' : '#3730a3');
         }
-        if (mq && mq.addEventListener) mq.addEventListener('change', apply);
-        else if (mq && mq.addListener) mq.addListener(apply);
         window.screenMode = {
             get: function () { return mode; },
             set: function (m) { mode = m; try { localStorage.setItem(KEY, m); } catch (e) {} apply(); }
@@ -1724,7 +1721,6 @@
         html[data-screen="night"] .ot-title { color: #ff8080; }
         /* 화면 모드 고르기 (근무설정 맨 위) */
         #screenModeFilter .seg-btn { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
-        .screen-hint { flex: 0 0 100%; font-size: 12.5px; font-weight: 600; color: var(--text-muted); word-break: keep-all; }
     </style>
 </head>
 <body>
@@ -1801,9 +1797,7 @@
                 <div class="segmented-toggle">
                     <button class="seg-btn" data-screen-mode="light">☀️ 라이트</button>
                     <button class="seg-btn" data-screen-mode="night">🌙 야간</button>
-                    <button class="seg-btn" data-screen-mode="auto">📱 자동</button>
                 </div>
-                <span class="screen-hint">자동은 휴대폰의 다크모드 설정을 따라가요.</span>
             </div>
         </div>
         <div class="control-row">
@@ -1866,7 +1860,7 @@
                 <h4>1. 달력 보기</h4>
                 <ul>
                     <li>화면 맨 아래 <b>근무설정</b>을 누르면 근무형태(3조·4조 동시 비교 / 3조만 / 4조만), 표기방식(상세·간략), 조별 선택, 내 조 강조를 바꿀 수 있어요. 고른 설정은 폰에 기억돼요.</li>
-                    <li>근무설정 맨 위 <b>화면 모드</b>에서 ☀️ 라이트 · 🌙 야간 · 📱 자동(휴대폰 다크모드를 따라감)을 골라요.</li>
+                    <li>근무설정 맨 위 <b>화면 모드</b>에서 ☀️ 라이트 · 🌙 야간을 골라요.</li>
                     <li>달력을 <b>좌우로 밀면</b> 이전·다음 달로 넘어가요. ◀ ▶ 버튼, 파란 「오늘 근무」 칸의 <b>TODAY 날짜</b>(오늘로 이동), 가운데 <b>년·월</b>을 눌러 원하는 달로 바로 갈 수도 있어요.</li>
                 </ul>
             </section>
@@ -4022,7 +4016,7 @@
         });
     });
 
-    // 화면 모드 (라이트·야간·자동)
+    // 화면 모드 (라이트·야간)
     const screenModeBtns = document.querySelectorAll('[data-screen-mode]');
     const markScreenMode = () => screenModeBtns.forEach(b => {
         const on = b.getAttribute('data-screen-mode') === window.screenMode.get();

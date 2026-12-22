@@ -1,4 +1,4 @@
-# 화면 모드(라이트·야간·자동) 점검: 처음은 라이트, 고르면 바로 반영·다시 열어도 유지, 자동은 폰 설정을 따라감, 야간 글자 대비 (루트 앱판 기준)
+# 화면 모드(라이트·야간) 점검: 처음은 라이트, 고르면 바로 반영·다시 열어도 유지, 예전 '자동' 값은 라이트로, 야간 글자 대비 (루트 앱판 기준)
 import base64, os, tempfile, subprocess, time, datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -32,8 +32,9 @@ try:
             check(f'{w} 버튼 글자가 칸 안에 한 줄', fit)
             pg.screenshot(path=f'{OUT}screenmode_{w}.png'); pg.tap('#closeSettingsBtn')
             go(); check(f'{w} 다시 열어도 야간', st().startswith('night'))
-            pg.tap('#settingsBtn'); pg.tap('[data-screen-mode=auto]'); a = st(); pg.emulate_media(color_scheme='light'); pg.wait_for_timeout(300); b = st(); pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(300)
-            check(f'{w} 자동은 폰 설정 따라감', a.startswith('night') and b.startswith('light'), f'{a} → {b}')
+            check(f'{w} 버튼은 두 개', pg.evaluate("()=>[...document.querySelectorAll('[data-screen-mode]')].map(b=>b.dataset.screenMode).join()") == 'light,night')
+            pg.evaluate("()=>localStorage.setItem('cosmo_unified_screenMode','auto')"); go(); check(f'{w} 예전 자동 → 라이트', st() == 'light,#3730a3,light', st())
+            pg.tap('#settingsBtn'); pg.tap('[data-screen-mode=night]')
             pg.tap('[data-screen-mode=light]'); check(f'{w} 라이트로 되돌림', st().startswith('light'))
             pg.tap('[data-screen-mode=night]'); pg.tap('#closeSettingsBtn')
             check(f'{w} 메모 기록 그대로', pg.evaluate("()=>JSON.parse(localStorage.getItem('cosmo_unified_memo_v2_2026-12-22')).text") == '기록')
