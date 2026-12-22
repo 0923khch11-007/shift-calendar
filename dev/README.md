@@ -13,6 +13,7 @@
 | `tests/t_devices.py` | 갤럭시(삼성 인터넷·크롬·카카오톡)·아이폰(사파리·카카오톡) 화면 크기별 점검 + 설치 가능·오프라인 점검 (루트 앱판 기준) |
 | `tests/t_overtime.py` | 날짜 창: 내 조·연차·반차·잔업 저장/계산/오류 안내/예전 메모 호환/삭제, 월·연간 집계 |
 | `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
+| `tests/t_memoclose.py` | 날짜 창 아래 버튼(닫기·저장·삭제) 크기, 키보드가 올라왔을 때 버튼이 보이는지, 지정만 있는 날 삭제 숨김 (루트 앱판 기준) |
 | `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
 
 ## 고치고 배포하는 순서
@@ -31,6 +32,7 @@ python3 dev/tests/t_devices.py
 python3 dev/tests/t_overtime.py
 python3 dev/tests/t_sunwork.py
 python3 dev/tests/t_settings.py
+python3 dev/tests/t_memoclose.py
 
 # 4) claude.ai 공유 링크(아티팩트)에도 dev/교대근무.html 을 index.html 로 게시
 #    slug dba7d437-5cc5-4c72-a72c-27c09d6578fa · 공개 상태(shared_live "public", artifact_title "교대근무")

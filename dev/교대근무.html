@@ -1004,13 +1004,22 @@
         .att-msg.error { color: #dc2626; font-weight: 900; }
         .att-msg b { color: #0f172a; }
 
-        .memo-actions {
-            display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px;
+        /* 닫기·저장을 폭 가득 크게 (2026-12-22). 뒤에 나오는 .modal-actions 의 flex 에 덮이지 않게 두 이름을 함께 씀 */
+        .modal-actions.memo-actions {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
             padding: 12px 18px calc(12px + var(--sab));
             border-top: 1px solid #e2e8f0; background: #ffffff; margin: 0;
         }
-        .memo-actions .btn-modal { min-height: 46px; font-size: 15px; margin: 0; }
-        .memo-actions .btn-delete.is-hidden { visibility: hidden; }
+        .modal-actions.memo-actions.has-delete { grid-template-columns: 0.7fr 1.3fr 1.3fr; }
+        .memo-actions .btn-modal { min-height: 56px; padding: 8px 4px; font-size: 18px; font-weight: 800; margin: 0; }
+        .memo-actions .btn-close { background: #dbe3ee; color: #1e293b; }
+        .memo-actions .btn-delete { background: #fee2e2; color: #dc2626; font-size: 15px; }
+        .memo-actions .btn-delete.is-hidden { display: none; }
+        /* 키보드가 올라왔을 때: 창을 키보드 위 보이는 자리에 맞춤 (자리·높이는 fitMemoToKeyboard 가 넣음) */
+        #memoModal.kb-open { bottom: auto; padding: 6px 10px; align-items: flex-end; }
+        #memoModal.kb-open .memo-modal { max-height: 100%; }
+        #memoModal.kb-open .memo-head { padding-top: 10px; padding-bottom: 8px; }
+        #memoModal.kb-open .memo-actions { padding-top: 8px; padding-bottom: 8px; }
         .memo-badge.cat-otx { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; font-weight: 800; }
         @media (max-width: 768px) {
             #memoModal { padding: 10px; align-items: flex-end; }
@@ -1951,7 +1960,7 @@
         </div>
         <div class="modal-actions memo-actions">
             <button class="btn-modal btn-delete is-hidden" id="deleteMemoBtn">삭제</button>
-            <button class="btn-modal btn-close" id="closeMemoBtn">취소</button>
+            <button class="btn-modal btn-close" id="closeMemoBtn">닫기</button>
             <button class="btn-modal btn-save" id="saveMemoBtn">저장</button>
         </div>
     </div>
@@ -3594,7 +3603,9 @@
         selectedMemoCat = (rec && rec.cat !== 'union') ? rec.cat : 'general';
         updateCatChips();
         memoInput.value = rec ? rec.text : '';
-        deleteBtn.classList.toggle('is-hidden', !rec && !modalRestInitial);
+        const canDelete = Boolean(rec);   // 삭제는 메모·근태만 지움. 특근·휴무 지정만 있는 날은 숨김(지정은 '원래대로'로 되돌림)
+        deleteBtn.classList.toggle('is-hidden', !canDelete);
+        deleteBtn.parentElement.classList.toggle('has-delete', canDelete);
         renderModalPreview();   // 내 조 근무·근태 설명까지 갱신
 
         modal.classList.add('active');
@@ -3606,6 +3617,28 @@
 
     function closeMemoModal() {
         modal.classList.remove('active');
+        memoInput.blur();   // 키보드도 함께 내림
+        fitMemoToKeyboard();
+    }
+
+    // 메모를 쓰느라 키보드가 올라오면 창을 키보드 위로 맞춰 닫기·저장이 가려지지 않게 함
+    const memoViewport = window.visualViewport;
+    function fitMemoToKeyboard() {
+        if (!memoViewport) return;
+        const open = modal.classList.contains('active') && memoViewport.scale < 1.05
+            && window.innerHeight - memoViewport.height > 120;
+        const wasOpen = modal.classList.contains('kb-open');
+        modal.classList.toggle('kb-open', open);
+        modal.style.top = open ? `${memoViewport.offsetTop}px` : '';
+        modal.style.height = open ? `${memoViewport.height}px` : '';
+        if (open && !wasOpen && document.activeElement === memoInput) {
+            const body = modal.querySelector('.memo-body');
+            body.scrollTop = body.scrollHeight;   // 메모 칸은 맨 아래에 있음
+        }
+    }
+    if (memoViewport) {
+        memoViewport.addEventListener('resize', fitMemoToKeyboard);
+        memoViewport.addEventListener('scroll', fitMemoToKeyboard);
     }
 
     function removeOldMemoKeys(dateStr) {
