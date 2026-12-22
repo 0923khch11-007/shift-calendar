@@ -13,6 +13,7 @@
 | `tests/t_devices.py` | 갤럭시(삼성 인터넷·크롬·카카오톡)·아이폰(사파리·카카오톡) 화면 크기별 점검 + 설치 가능·오프라인 점검 (루트 앱판 기준) |
 | `tests/t_overtime.py` | 날짜 창: 내 조·연차·반차·잔업 저장/계산/오류 안내/예전 메모 호환/삭제, 월·연간 집계 |
 | `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
+| `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
 
 ## 고치고 배포하는 순서
 
@@ -29,6 +30,7 @@ python3 dev/build_pwa.py
 python3 dev/tests/t_devices.py
 python3 dev/tests/t_overtime.py
 python3 dev/tests/t_sunwork.py
+python3 dev/tests/t_settings.py
 
 # 4) claude.ai 공유 링크(아티팩트)에도 dev/교대근무.html 을 index.html 로 게시
 #    slug dba7d437-5cc5-4c72-a72c-27c09d6578fa · 공개 상태(shared_live "public", artifact_title "교대근무")
@@ -47,5 +49,6 @@ git -c push.negotiate=true push origin main
   - `cosmo_unified_memo_v2_YYYY-MM-DD` : 날짜 기록 `{cat, text, team, leave('full'|'half'), ot{h, when('auto'|'day'|'night')}}` (예전 cat `leave`/`half` 도 읽음)
   - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off')
   - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`, `cosmo_unified_leaveTotal`(연도별 연차 총 일수 `{"2026":15}`)
+  - `cosmo_unified_ctrlOpen`(예전 보기 설정 펼침 값, 지금은 예전 사용자 구분용으로 읽기만), `cosmo_unified_noticeSettingsMoved`(위치 변경 안내를 봤는지)
 - 아이폰 대응: 입력칸 글자 16px 이상, 마우스 올림 효과는 `@media (hover: hover)` 안에만, `-webkit-backdrop-filter` 함께 쓰기.
 - 음력 공휴일(설·추석·부처님오신날) 자료 `LUNAR_DAYS` 는 2026~2028년만 있습니다.

@@ -30,7 +30,7 @@ async def main():
         await pg.locator('#memoModal .modal-content').screenshot(path=OUT+'ot_modal_360.png')
         await pg.click('#saveMemoBtn'); print('   저장 후 칸:', await pg.evaluate(CELL,dAft)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ② 내 조 강조 A → 3조 오전 / 4조 야간 날 잔업 2h
-        await pg.evaluate("()=>document.getElementById('controlBar').classList.add('open')"); await pg.click('.pin-btn[data-pin=A]')   # 보기 설정 펼친 뒤
+        await pg.click('#settingsBtn'); await pg.click('.pin-btn[data-pin=A]'); await pg.click('#closeSettingsBtn')   # 하단 바 설정 창에서
         await pg.evaluate(CLICK,dMor); await pg.click('#attRow [data-att=ot]'); await pg.click('#otHourRow [data-h="2"]')
         print('② 내 조:', await pg.evaluate(MINE)); print('   계산:', await pg.evaluate(MSG))
         await pg.fill('#memoInput','라인 정비'); await pg.click('#memoCatRow [data-cat=ot]'); await pg.click('#saveMemoBtn')
@@ -49,11 +49,11 @@ async def main():
         # ⑥ 각주·카드
         await pg.evaluate(GO,[2027,0])
         print('⑥ 각주:', await pg.evaluate("()=>[...document.querySelectorAll('.summary-footnote')].map(e=>e.textContent).filter(t=>/⏱️|🌴/.test(t)).join(' / ')"))
-        await pg.click('[data-mode="3SHIFT"]'); await pg.click('.filter-btn[data-team=A]'); await pg.evaluate(GO,[2027,0])
+        await pg.click('#settingsBtn'); await pg.click('[data-mode="3SHIFT"]'); await pg.click('.filter-btn[data-team=A]'); await pg.click('#closeSettingsBtn'); await pg.evaluate(GO,[2027,0])
         print('   잔업 카드:', await pg.evaluate("()=>[...document.querySelectorAll('.stat-card')].filter(e=>e.textContent.includes('잔업')).map(e=>e.innerText.replace(/\\n/g,' ')).join(' / ')"))
         await pg.click('#openSummaryBtn'); await pg.wait_for_timeout(200)
         await pg.locator('#summaryModal .modal-content').screenshot(path=OUT+'ot_summary_3shift.png'); await pg.click('#closeSummaryBtn')
-        await pg.click('[data-mode="BOTH"]'); await pg.click('.filter-btn[data-team=ALL]')
+        await pg.click('#settingsBtn'); await pg.click('[data-mode="BOTH"]'); await pg.click('.filter-btn[data-team=ALL]'); await pg.click('#closeSettingsBtn')
         # ⑦ 예전 연차 메모 + 일반메모 호환
         await pg.evaluate("()=>{localStorage.setItem('cosmo_unified_memo_v2_2027-01-26',JSON.stringify({cat:'leave',text:'개인사유'}));localStorage.setItem('cosmo_unified_memo_v2_2027-01-27',JSON.stringify({cat:'ot',text:'대근 B조'}));renderCalendar();}")
         await pg.evaluate(CLICK,'2027-01-26'); print('⑦ 예전 연차메모 열기: 연차', await pg.evaluate("()=>document.querySelector('#attRow [data-att=full]').classList.contains('active')"), '메모종류', await pg.evaluate("()=>document.querySelector('#memoCatRow .active').textContent"), '글', await pg.input_value('#memoInput'))
