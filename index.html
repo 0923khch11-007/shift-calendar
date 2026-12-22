@@ -255,24 +255,6 @@
             border-color: var(--primary);
         }
 
-        .today-btn {
-            background-color: #eff6ff;
-            border: 1.5px solid var(--today-color);
-            color: var(--today-color);
-            font-size: 12.5px;
-            font-weight: 800;
-            padding: 5px 11px;
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.18s;
-        }
-        @media (hover: hover) {
-            .today-btn:hover {
-                background-color: var(--today-color);
-                color: white;
-            }
-        }
-
         /* 컨트롤 바 */
         .control-bar {
             display: flex;
@@ -1404,23 +1386,11 @@
         /* 달 이동 */
         .month-picker-trigger { background: transparent; border: none; font-size: 21px; color: #111827; }
         .nav-btn { border-radius: 999px; border-color: #dfe4ec; }
-        .today-btn { background: var(--primary-soft); border: 1px solid #cfe0ff; color: var(--primary); border-radius: 999px; }
-        .today-btn { white-space: nowrap; flex-shrink: 0; letter-spacing: -0.2px; }
-        /* 오늘 날짜 버튼: 항상 파란색(오늘 칸 테두리 색) + 위에 작은 TODAY */
-        .today-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
-            padding: 3px 11px 4px; border-radius: 12px; background: var(--today-color); border: 1px solid var(--today-color); color: #fff;
-            box-shadow: 0 2px 6px rgba(69,133,251,.35); }
-        .today-btn .today-btn-top { font-size: 8.5px; font-weight: 800; letter-spacing: 1px; opacity: .9; }
-        .today-btn .today-btn-date { font-size: 12.5px; font-weight: 800; }
-        @media (hover: hover) { .today-btn:hover { background: #2f6fe4; border-color: #2f6fe4; color: #fff; } }
-        .today-btn:active { background: #2f6fe4; }
         #monthDisplay { white-space: nowrap; }
         @media (max-width: 340px) {
             .month-bar { gap: 4px; }
             .month-picker-trigger { font-size: 16px; padding: 4px 4px; }
             .month-bar .nav-btn { min-width: 40px; padding: 6px 8px; }
-            .today-btn { padding: 3px 8px 4px; }
-            .today-btn .today-btn-date { font-size: 12px; }
         }
 
         /* 달력 */
@@ -1536,9 +1506,12 @@
         /* 오늘 근무 카드 (두 줄, 위로 밀면 사라짐) */
         .hero { position: relative; z-index: 61; margin: 0 0 6px; background: linear-gradient(135deg, #3182f6 0%, #1b64da 100%); border-radius: 18px; padding: 11px 14px 12px; color: #fff; box-shadow: 0 6px 18px rgba(49,130,246,.26); cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .hero:active { transform: scale(.99); }
-        .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-        .hero-title { font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
-        .hero-date { font-size: 12.5px; font-weight: 700; opacity: .92; text-align: right; }
+        .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .hero-title { flex: none; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+        .hero-right { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .hero-hol { min-width: 0; font-size: 11.5px; font-weight: 700; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hero-date { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; background: #fff; color: #1b64da; border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+        .hero-date small { font-size: 9px; letter-spacing: .6px; opacity: .75; }
         .hero-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
         .hero-sys { flex: none; width: 28px; font-size: 11.5px; font-weight: 800; opacity: .85; }
         .hero-chip { display: inline-flex; align-items: center; gap: 3px; background: #fff; color: #191f28; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 2px 8px 2px 3px; line-height: 1.3; }
@@ -1556,13 +1529,10 @@
         .top-sticky { background: var(--bg-page); margin: 0 -28px; padding: 8px 28px 2px; border-radius: 0; }
         .top-sticky.stuck { box-shadow: 0 6px 14px -10px rgba(0,0,0,.25); }
         .control-bar { background: #fff; border: none; border-radius: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.04) !important; }
-        .month-bar { background: #fff; border-radius: 18px; padding: 8px 6px; box-shadow: 0 2px 10px rgba(0,0,0,.04); margin-top: 8px; }
+        .month-bar { background: #fff; border-radius: 18px; padding: 6px 8px; box-shadow: 0 2px 10px rgba(0,0,0,.04); margin-top: 8px; }
         .top-sticky .month-bar { margin-bottom: 6px; }
-        .month-picker-trigger { font-weight: 800; color: #191f28; }
+        .month-picker-trigger { flex: 0 1 420px; justify-content: center; font-weight: 800; color: #191f28; }   /* 이전달·다음달은 양쪽 끝 */
         .nav-btn { background: #f2f4f6; border: none; }
-        .today-btn { background: #3182f6; border: none; border-radius: 14px; box-shadow: 0 4px 12px rgba(49,130,246,.35); }
-        @media (hover: hover) { .today-btn:hover { background: #1b64da; } }
-        .today-btn:active { background: #1b64da; }
         /* 달력 */
         .day-name { font-size: 12px; color: #8b95a1; }
         .day-name.sun { color: #f04452; }
@@ -1661,7 +1631,6 @@
             <span id="monthDisplay"></span>
             <span style="font-size:12px;color:#64748b;">▾</span>
         </button>
-        <button class="today-btn" id="todayBtn" title="오늘 날짜가 포함된 달로 이동">오늘</button>
         <button class="nav-btn" id="nextBtn" title="다음달"><span class="nav-label">다음달 </span>▶</button>
 
         <!-- 빠른 연·월 선택 팝오버 -->
@@ -1766,7 +1735,7 @@
                 <h4>1. 달력 보기</h4>
                 <ul>
                     <li>화면 맨 아래 <b>근무설정</b>을 누르면 근무형태(3조·4조 동시 비교 / 3조만 / 4조만), 표기방식(상세·간략), 조별 선택, 내 조 강조를 바꿀 수 있어요. 고른 설정은 폰에 기억돼요.</li>
-                    <li>달력을 <b>좌우로 밀면</b> 이전·다음 달로 넘어가요. ◀ ▶ 버튼, <b>오늘 날짜(예: 12/18(금))</b> 버튼, 가운데 <b>년·월</b>을 눌러 원하는 달로 바로 갈 수도 있어요.</li>
+                    <li>달력을 <b>좌우로 밀면</b> 이전·다음 달로 넘어가요. ◀ ▶ 버튼, 파란 「오늘 근무」 칸의 <b>TODAY 날짜</b>(오늘로 이동), 가운데 <b>년·월</b>을 눌러 원하는 달로 바로 갈 수도 있어요.</li>
                 </ul>
             </section>
             <section>
@@ -3051,7 +3020,6 @@
         lastRenderedTodayStr = todayStr;
         
         document.getElementById('monthDisplay').textContent = `${year}년 ${month + 1}월`;
-        updateTodayBtn();
         renderHero();
         
         document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -3265,8 +3233,7 @@
         return cell;
     }
 
-    // "오늘" 버튼 글자를 오늘 날짜로 표기 (예: 12/18(금)), 누르면 그대로 오늘로 이동
-    // 오늘 근무 카드 (두 줄): 오늘 3조·4조 근무 (근무형태 근무설정과 무관하게 항상 둘 다, 내 조는 노란 테두리)
+    // 오늘 근무 카드 (두 줄): 오늘 3조·4조 근무 (근무형태 근무설정과 무관하게 항상 둘 다, 내 조는 노란 테두리). 날짜는 "오늘로 이동" 버튼 모양
     function renderHero() {
         const el = document.getElementById('heroCard');
         if (!el) return;
@@ -3284,20 +3251,10 @@
             return `<span class="hero-chip ${cls}"><b>${team}</b>${label}</span>`;
         };
         const line = (name, teams, map) => `<div class="hero-line"><span class="hero-sys">${name}</span>${teams.map(t => chip(t, map[t])).join('')}</div>`;
-        let html = `<div class="hero-top"><span class="hero-title">오늘 근무</span><span class="hero-date">${today.getMonth() + 1}/${today.getDate()}(${wd})${info.holidayName ? ' · ' + info.holidayName : ''}</span></div>`;
+        let html = `<div class="hero-top"><span class="hero-title">오늘 근무</span><span class="hero-right">${info.holidayName ? '<span class="hero-hol">' + info.holidayName + '</span>' : ''}<span class="hero-date"><small>TODAY</small>${today.getMonth() + 1}/${today.getDate()}(${wd})</span></span></div>`;
         html += line('3조', TEAMS_3, info.s3.shifts);   // 근무설정과 상관없이 3조·4조 모두 표시
         html += line('4조', TEAMS_4, info.s4.shifts);
         el.innerHTML = html;
-    }
-
-    function updateTodayBtn() {
-        const btn = document.getElementById('todayBtn');
-        if (!btn) return;
-        const now = new Date();
-        const md = `${now.getMonth() + 1}/${now.getDate()}`;
-        const wd = ['일','월','화','수','목','금','토'][now.getDay()];
-        btn.innerHTML = `<span class="today-btn-top">TODAY</span><span class="today-btn-date">${md}(${wd})</span>`;
-        btn.title = `오늘(${now.getFullYear()}년 ${md} ${wd}요일)이 있는 달로 이동`;
     }
 
     // 오늘이 있는 달을 표시하고 오늘 날짜 칸으로 이동
@@ -3814,8 +3771,6 @@
         currentDate.setMonth(currentDate.getMonth() + 1); 
         renderCalendar(); 
     });
-
-    document.getElementById('todayBtn').addEventListener('click', goToday);
 
     // =========================================================
     // 휴대폰: 달력을 좌우로 밀어 이전달·다음달 이동

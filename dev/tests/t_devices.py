@@ -33,7 +33,7 @@ async def run(br,label,ua,w):
         for m in range(12):
             await pg.evaluate(f"()=>{{currentDate=new Date({y},{m},1);renderCalendar();}}")
             if await pg.evaluate(BAD): issues.append(f'{y}-{m+1}')
-    await pg.click('#todayBtn')
+    await pg.click('.hero-date')
     # 메모·특근↔휴무
     await pg.evaluate("()=>{currentDate=new Date(2026,1,1);renderCalendar();document.querySelectorAll('#calendarBody .day-cell')[new Date(2026,1,1).getDay()+16].click()}")
     await pg.click('#restChoiceRow [data-rest=off]'); await pg.fill('#memoInput','설날 휴무'); await pg.click('#saveMemoBtn')
@@ -41,7 +41,7 @@ async def run(br,label,ua,w):
     await pg.reload(); await pg.wait_for_timeout(600); keep=await pg.evaluate("()=>getDayAllInfo(new Date(2026,1,17)).isRest")
     if not (rest and memo and keep): issues.append(f'메모·휴무 저장 {rest}/{memo}/{keep}')
     # 밀어서 넘기기
-    await pg.click('#todayBtn'); cdp=await c.new_cdp_session(pg)
+    await pg.click('.hero-date'); cdp=await c.new_cdp_session(pg)
     y=await pg.evaluate("()=>{const e=document.querySelector('#calendarBody .day-cell:nth-child(12)');e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return b.y+b.height/2}")
     await asyncio.sleep(0.2); m0=await pg.text_content('#monthDisplay'); await swipe(cdp,w-80,y,80); m1=await pg.text_content('#monthDisplay'); await swipe(cdp,80,y,w-80); m2=await pg.text_content('#monthDisplay')
     if not (m0!=m1 and m2==m0): issues.append(f'밀기 {m0}->{m1}->{m2}')
