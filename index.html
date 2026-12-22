@@ -1585,7 +1585,10 @@
         #calendarBody > .day-cell:nth-child(14n+13),
         #calendarBody > .day-cell:nth-child(14n+14) { background: #e2ebfa; }
         #calendarBody > .day-cell.other-month { background: #fff; }
-        #calendarBody > .day-cell.today { border: 2px solid #3182f6; background: linear-gradient(180deg, #e8f3ff 0%, #fff 55%); box-shadow: 0 8px 20px rgba(49,130,246,.25); }
+        /* 오늘 테두리 2px 중 1px은 칸 바깥(그림자)으로: 안쪽 폭이 다른 날과 같아야 글자가 꺾이지 않음 */
+        #calendarBody > .day-cell.today { border: 1px solid #3182f6; background: linear-gradient(180deg, #e8f3ff 0%, #fff 55%); box-shadow: 0 0 0 1px #3182f6, 0 8px 20px rgba(49,130,246,.25); }
+        /* 폰 글자를 크게 써도 '오전'이 '오/전'으로 꺾이지 않게 ('오후(특)'은 괄호 앞에서만 줄바꿈) */
+        .mini-badge > span { word-break: keep-all; }
         @media (max-width: 768px) { .calendar-grid { row-gap: 12px; } }
         /* 좁은 폰: 테두리가 생긴 만큼 칸 안 여백을 줄여 '오전' 등이 두 줄로 꺾이지 않게 */
         @media (max-width: 400px) { .day-cell { padding: 3px 2px; } .dual-col { padding: 2px; } .mini-badge { padding: 2px 3px; letter-spacing: -0.5px; } }
