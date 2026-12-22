@@ -1589,9 +1589,17 @@
         #calendarBody > .day-cell.today { border: 1px solid #3182f6; background: linear-gradient(180deg, #e8f3ff 0%, #fff 55%); box-shadow: 0 0 0 1px #3182f6, 0 8px 20px rgba(49,130,246,.25); }
         /* 폰 글자를 크게 써도 '오전'이 '오/전'으로 꺾이지 않게 ('오후(특)'은 괄호 앞에서만 줄바꿈) */
         .mini-badge > span { word-break: keep-all; }
+        /* 폰 동시비교: 특근 칸을 한 줄로 ("오후(특)" 대신 "오후" + 제목 옆 "특") */
+        .ot-title { display: none; }
+        @media (max-width: 768px) {
+            .mini-badge .ot-mark { display: none; }
+            .ot-title { display: inline; margin-left: 2px; color: #dc2626; }
+            .dual-col-title { white-space: nowrap; letter-spacing: -0.5px; }
+        }
         @media (max-width: 768px) { .calendar-grid { row-gap: 12px; } }
         /* 좁은 폰: 테두리가 생긴 만큼 칸 안 여백을 줄여 '오전' 등이 두 줄로 꺾이지 않게 */
-        @media (max-width: 400px) { .day-cell { padding: 3px 2px; } .dual-col { padding: 2px; } .mini-badge { padding: 2px 3px; letter-spacing: -0.5px; } }
+        @media (max-width: 480px) { .dual-col { padding: 2px 1px; } .mini-badge { padding: 2px 1.5px; letter-spacing: -0.7px; } }
+        @media (max-width: 400px) { .day-cell { padding: 3px 2px; } }
         /* 근무설정 창 (2026-12-22): 묶음마다 제목 아래에 버튼 */
         .settings-body { display: flex; flex-direction: column; gap: 18px; padding-bottom: 6px; }
         .settings-body .control-row { flex-direction: column; align-items: stretch; gap: 18px; }
@@ -3141,7 +3149,8 @@
             return `<div class="mini-badge off${shiftData.leave ? ' leave' : ''}${extraClass}"${tip}><span>${team}</span><span>${text}</span></div>`;
         }
         if (shiftData.isOvertime) {
-            return `<div class="mini-badge ${shiftData.type} overtime${extraClass}"><span>${team}</span><span>${text}</span></div>`;
+            // "(특)"은 폰에서 숨김 (대신 위 제목에 "3조 특")
+            return `<div class="mini-badge ${shiftData.type} overtime${extraClass}"><span>${team}</span><span>${text.replace('(특)', '<span class="ot-mark">(특)</span>')}</span></div>`;
         }
         return `<div class="mini-badge ${shiftData.type}${extraClass}"><span>${team}</span><span>${text}</span></div>`;
     }
@@ -3177,14 +3186,16 @@
             if (currentTeam === 'ALL') {
                 const col3Html = TEAMS_3.map(t => renderMiniBadgeHtml(t, s3.shifts[t])).join('');
                 const col4Html = TEAMS_4.map(t => renderMiniBadgeHtml(t, s4.shifts[t])).join('');
+                // 빨간 특근 칸이 있는 쪽 제목에 "특" (폰에서만 보임)
+                const otTitle = shifts => Object.values(shifts).some(x => x.isOvertime && !x.isOff && !x.leave) ? '<span class="ot-title">특</span>' : '';
                 shiftHtml = `
                     <div class="dual-cell-cols">
                         <div class="dual-col s3">
-                            <div class="dual-col-title">3조</div>
+                            <div class="dual-col-title">3조${otTitle(s3.shifts)}</div>
                             ${col3Html}
                         </div>
                         <div class="dual-col s4">
-                            <div class="dual-col-title">4조</div>
+                            <div class="dual-col-title">4조${otTitle(s4.shifts)}</div>
                             ${col4Html}
                         </div>
                     </div>
