@@ -1,5 +1,5 @@
 # 화면 모드(라이트·야간·자동) 점검: 처음은 라이트, 고르면 바로 반영·다시 열어도 유지, 자동은 폰 설정을 따라감, 야간 글자 대비 (루트 앱판 기준)
-import os, tempfile, subprocess, time, datetime
+import base64, os, tempfile, subprocess, time, datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(tempfile.gettempdir(), 'shift-test-')
@@ -47,6 +47,16 @@ try:
                 low += pg.evaluate(LOW); pg.evaluate("()=>document.getElementById('memoModal').classList.remove('active')")
             check(f'{w} 야간 글자가 잘 보임(명암비 3 이상)', not low, sorted(set(low)))
             c.close()
+        br.close()
+        # 브라우저가 강제로 어둡게 칠하는 기능을 켠 상태: 라이트는 밝게, 야간은 야간 색 그대로여야 함
+        br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--blink-settings=forceDarkModeEnabled=true'])
+        for mode, want in (('light', 'rgb(242, 244, 246)'), ('night', 'rgb(15, 20, 29)')):
+            c = br.new_context(viewport={'width':412,'height':870}, is_mobile=True, color_scheme='dark', service_workers='block')
+            c.add_init_script(f"localStorage.setItem('cosmo_unified_screenMode','{mode}')")
+            pg = c.new_page(); pg.goto('http://localhost:8796/'); pg.wait_for_timeout(300)
+            shot = base64.b64encode(pg.screenshot()).decode()
+            got = pg.evaluate("""async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return 'rgb('+[...x.getImageData(2,300,1,1).data].slice(0,3).join(', ')+')'}""", shot)
+            check(f'강제 다크에서도 {mode} 색 유지', got == want, got); c.close()
         br.close()
 finally: srv.kill()
 print('결과:', bad or '문제 없음')

@@ -1674,6 +1674,8 @@
             --tx-9a5b00: #9a5b00; --tx-a16207: #a16207; --tx-b45309: #b45309; --tx-b91c1c: #b91c1c;
             --tx-c2410c: #c2410c; --tx-dc2626: #dc2626; --tx-ef4444: #ef4444; --tx-f04452: #f04452;
         }
+        /* 라이트일 때 브라우저가 밝은 화면을 강제로 어둡게 칠하지 않게 (폰이 다크모드인 크롬 등) */
+        html[data-screen="light"] { color-scheme: only light; }
         html[data-screen="night"] {
             color-scheme: dark;
             --primary-light: #6aa8ff; --primary-soft: #1b3154; --bg-page: #0f141d; --surface: #171d29;
