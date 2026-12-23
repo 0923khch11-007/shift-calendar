@@ -1914,7 +1914,7 @@
                 <ul>
                     <li>화면 맨 아래 <b>월간 OT</b>를 누르면 보고 있는 달의 출근·휴무, 근무별 횟수, 야간 가산, 특근, 잔업, 수당 반영시간이 창으로 떠요. <b>통상시급</b>을 넣으면 예상 금액도 계산돼요.</li>
                     <li><b>고정 OT</b>: 3조·4조 공통 52시간은 같아서 빼고, 4조만 더 받는 <b>월 12시간</b>(주말휴무가 없는 보상)을 4조 수당에 넣어 비교해요. 3조는 이 12시간을 매월 첫째 토요일 특근으로 받아요.</li>
-                    <li><b>월급 계산</b>: 월간 OT 창에 통상시급·<b>기본급</b>·<b>각종수당</b>을 넣으면 그달 OT까지 합친 <b>세전</b> 월급이 나와요. 상여금(기본급 100%)과 고정 OT는 앱이 더하니 수당에 넣지 마세요.</li>
+                    <li><b>월급 계산</b>: 월간 OT 창에 통상시급·<b>기본급</b>·<b>각종수당</b>을 넣으면 그달 OT까지 합친 <b>세전</b> 월급이 나와요. 고정 OT는 앱이 더하니 수당에 넣지 마세요. 상여금은 따로 지급되어 포함하지 않아요.</li>
                     <li>잔업 수당은 연장 1.5배, 특근 날은 8시간 초과 2배, 밤 22~06시는 0.5배를 더해 계산해요 (근로기준법 제56조).</li>
                     <li>맨 아래 <b>연간 비교</b>를 누르면 한 해 전체를 비교해 볼 수 있어요 (2026~2100년).</li>
                     <li>계산값은 근무표 기준 예상치예요. 실제 급여는 급여명세서를 확인하세요.</li>
@@ -2147,7 +2147,7 @@
                 <div class="pay-title">💵 월급 계산 <small>선택 · 이 폰에만 저장</small></div>
                 <div class="pay-row"><label for="payBase">기본급</label><input type="text" inputmode="numeric" id="payBase" class="wage-input" placeholder="원"></div>
                 <div class="pay-row"><label for="payAllow">각종수당 합계 <small>근속·직무 등</small></label><input type="text" inputmode="numeric" id="payAllow" class="wage-input" placeholder="원"></div>
-                <div class="pay-note">상여금(기본급 100%)과 고정 OT는 앱이 따로 더해요. 수당 칸에 넣으면 두 번 더해져요.</div>
+                <div class="pay-note">고정 OT는 앱이 더하니 수당 칸에 넣지 마세요. 상여금은 따로 지급되어 포함하지 않아요.</div>
                 <div id="payResult"></div>
             </div>
             <div id="summaryBody"></div>
@@ -2345,8 +2345,8 @@
 
     // =========================================================
     // 월급 계산 (세전만, 2026-12-23. 세후·공제는 오차 때문에 사용자 결정으로 뺌)
-    //  - 세전 = 기본급 + 상여금(기본급 100%, 단협 제39조 제5항) + 각종수당 + 고정 OT 52h(4조 +12h) + 야간·특근·잔업
-    //  - 그달 근무분을 다음 달 10일에 지급
+    //  - 세전 = 기본급 + 각종수당 + 고정 OT 52h(4조 +12h) + 야간·특근·잔업
+    //  - 그달 근무분을 다음 달 10일에 지급. 상여금은 다른 날 지급되어 넣지 않음 (사용자 결정 2026-12-23)
     // =========================================================
     const PAY_KEY = 'cosmo_unified_payInfo';
     const FIXED_OT_COMMON = 52;   // 3조·4조 공통 고정 OT (시간 × 통상시급, 사용자가 명세서로 확인)
@@ -2358,7 +2358,7 @@
         const base = payInfo.base || 0, w = hourlyWage;
         const won = (h) => Math.round(h * w);
         const earn = {
-            base, bonus: base, allow: payInfo.allow || 0, fixed: won(FIXED_OT_COMMON), fixed4: won(s.fixedOtHours),
+            base, allow: payInfo.allow || 0, fixed: won(FIXED_OT_COMMON), fixed4: won(s.fixedOtHours),
             night: won(s.nightBonusHours), ot: won(s.otPaidHours), otx: won(s.otxPaidHours)
         };
         return { earn, gross: Object.values(earn).reduce((a, b) => a + b, 0) };
@@ -2385,7 +2385,7 @@
         el.innerHTML = `<table class="pay-table">
             <caption>${year}년 ${month + 1}월 세전 월급 · ${team}조<small>${month + 1}월 근무분, ${payMonth}월 10일 지급</small></caption>
             <thead><tr><th></th>${cols.map(c => `<th>${c.name}</th>`).join('')}</tr></thead><tbody>
-            ${plus('기본급', 'base')}${plus('상여금', 'bonus', '기본급 100%')}${plus('각종수당', 'allow')}${plus('고정 OT', 'fixed', `${FIXED_OT_COMMON}h`)}${plus('고정 OT 추가', 'fixed4', `${FIXED_OT_4}h`)}
+            ${plus('기본급', 'base')}${plus('각종수당', 'allow')}${plus('고정 OT', 'fixed', `${FIXED_OT_COMMON}h`)}${plus('고정 OT 추가', 'fixed4', `${FIXED_OT_4}h`)}
             ${ot('야간 가산', 'night', 'nightBonusHours')}${ot('특근', 'ot', 'otPaidHours')}${ot('잔업', 'otx', 'otxPaidHours')}
             ${row('sum', '세전 합계', '', c => n(c.p.gross))}
             </tbody></table>
