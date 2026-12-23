@@ -1089,6 +1089,17 @@
             color: var(--off-text);
             font-weight: 900;
         }
+        /* 평일: 평일 근무·특근·휴무 3칸 + 적용할 근무제 */
+        .rest-setting.plain .rest-choice-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .rest-setting.plain .rest-sub { display: none; }
+        #dayScopeRow { grid-column: 1 / -1; margin-top: 0; }
+        .rest-chip[data-rest="normal"].active,
+        .scope-chip.active {
+            border-color: var(--today-color);
+            background: var(--bg-f5f9ff);
+            color: var(--today-color);
+            font-weight: 900;
+        }
         .work-team-row {
             display: flex;
             align-items: center;
@@ -1101,7 +1112,8 @@
             color: var(--tx-475569);
             white-space: nowrap;
         }
-        .work-team-chip {
+        .work-team-chip,
+        .scope-chip {
             flex: 1;
             border: 1.5px solid var(--ln-cbd5e1);
             background: var(--bg-ffffff);
@@ -1907,6 +1919,7 @@
                 <ul>
                     <li><b>내 조</b>를 고르면 그날 내 근무가 크게 보여요.</li>
                     <li><b>이 날 근무</b>: 공휴일 특근 ↔ 휴무를 그날 하루만 바꿔요. 3조가 쉬는 토·일·공휴일에는 <b>⚡ 특근</b>을 누른 뒤 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있어요. <b>↺ 원래대로</b>로 되돌려요.</li>
+                    <li><b>평일도 바꿀 수 있어요</b>: 평일을 누르고 <b>⚡ 특근</b>이나 <b>🏖️ 휴무</b>를 고른 뒤, <b>3조·4조 모두 / 3조만 / 4조만</b> 중 적용할 곳을 골라 저장해요. 특근은 그날 근무하는 조가 1.5배로 집계되고, 휴무는 집계에서 빠져요.</li>
                     <li><b>근태</b>: 🌴 연차(1일)·🌗 반차(0.5일)·⏱️ 잔업을 내 조 기준으로 넣어요. 다시 누르면 해제돼요. 잔업은 <b>앞잔업</b>(근무 시작 전)·<b>뒷잔업</b>(근무 끝난 뒤) 줄에서 시간을 고르면 실제 시각과 낮·밤이 자동으로 계산돼요. 월간 집계에 한 해 연차 일수를 넣으면 <b>남은 연차</b>가 보여요.</li>
                     <li><b>메모</b>: 📝 일반·⚡ 특근·대근 중 고르고 글을 적어요.</li>
                 </ul>
@@ -1925,7 +1938,7 @@
             <section>
                 <h4>5. 공휴일 기준</h4>
                 <ul>
-                    <li>설·추석·부처님오신날은 2100년까지 자동으로 들어가 있어요. 선거일·임시공휴일은 날짜를 눌러 직접 휴무로 바꿔 주세요.</li>
+                    <li>설·추석·부처님오신날은 2100년까지 자동으로 들어가 있어요. 임시공휴일이나 새로 생긴 대체휴무는 날짜를 눌러 <b>특근</b>이나 <b>휴무</b>로 직접 바꿔 주세요.</li>
                     <li>3조 3교대는 매월 첫째 토요일, 평일 공휴일, 회사창립일(10/28), 노조창립일(7/23)이 특근이에요.</li>
                 </ul>
             </section>
@@ -2054,8 +2067,15 @@
             <div class="rest-setting" id="restSetting">
                 <div class="rest-setting-title">이 날 근무 (이 날짜 하루에만 적용)</div>
                 <div class="rest-choice-row" id="restChoiceRow">
-                    <button type="button" class="rest-chip" data-rest="work">⚡ 특근 (출근·1.5배)</button>
-                    <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무 (쉬는 부서)</button>
+                    <button type="button" class="rest-chip hidden" data-rest="normal" id="restNormalChip">평일 근무</button>
+                    <button type="button" class="rest-chip" data-rest="work">⚡ 특근<span class="rest-sub"> (출근·1.5배)</span></button>
+                    <button type="button" class="rest-chip" data-rest="off">🏖️ 휴무<span class="rest-sub"> (쉬는 부서)</span></button>
+                    <div class="work-team-row hidden" id="dayScopeRow">
+                        <span class="work-team-label">적용</span>
+                        <button type="button" class="scope-chip" data-scope="">3조·4조</button>
+                        <button type="button" class="scope-chip" data-scope="3">3조만</button>
+                        <button type="button" class="scope-chip" data-scope="4">4조만</button>
+                    </div>
                     <button type="button" class="rest-chip hidden" data-rest="reset" id="restResetChip">↺ 원래대로 (달력 기본값)</button>
                 </div>
                 <div class="work-team-row hidden" id="workTeamRow">
@@ -2412,6 +2432,7 @@
     let selectedMemoCat = 'general';
 
     // 날짜별 근무 지정 ('off' = 특근 → 휴무, 'work' = 휴무 → 특근(3조 전체), 'work:AC' = 고른 조만 / 3조 3교대가 쉬는 토·일·공휴일), 날짜별 저장
+    //  평일: 'dwork' = 특근, 'doff' = 휴무 (3조·4조 모두), 뒤에 ':3' 또는 ':4'가 붙으면 그 근무제만
     const REST_KEY = 'cosmo_unified_restDays';
     let restDays = {};
     try { restDays = JSON.parse(localStorage.getItem(REST_KEY)) || {}; } catch (e) { restDays = {}; }
@@ -2596,6 +2617,15 @@
         return 'work:' + list.join('');
     }
 
+    // 평일 지정 값 → { kind: 'work'|'off', scope: ''(모두)|'3'|'4' }, 평일 지정이 아니면 null
+    function parseDayChoice(choice) {
+        const m = /^d(work|off)(?::([34]))?$/.exec(String(choice || ''));
+        return m ? { kind: m[1], scope: m[2] || '' } : null;
+    }
+    function makeDayChoice(kind, scope) {
+        return `d${kind}${scope ? ':' + scope : ''}`;
+    }
+
     // choiceOverride: 메모 창 미리보기용 ('off'=휴무 지정, 'work'=특근 지정, ''=기본, 생략=저장된 설정)
     function getDayAllInfo(date, choiceOverride, skipRecord) {
         const year = date.getFullYear();
@@ -2605,7 +2635,12 @@
         const holidayName = holidays[dateStr];
         const saved = restDays[dateStr];
         const choice = (choiceOverride === undefined) ? (saved === true ? 'off' : (saved || '')) : choiceOverride;
-        const wantRest = (choice === 'off');
+        const isPlainDay = !holidayName && dayOfWeek >= 1 && dayOfWeek <= 5;   // 일반 평일
+        const dayChoice = parseDayChoice(choice);
+        const daySet = isPlainDay ? dayChoice : null;   // 평일 특근·휴무 지정
+        const dayFor = (sys, kind) => Boolean(daySet) && daySet.kind === kind && (!daySet.scope || daySet.scope === sys);
+        // 평일에 휴무로 지정한 날이 나중에 공휴일로 등록되면 모두 휴무 지정은 그대로 이어감
+        const wantRest = (choice === 'off') || (!isPlainDay && choice === 'doff');
         const workTeams3 = parseWorkTeams(choice);   // 휴무 → 특근 지정한 3조 조 (예: ['A','C'])
         const wantWork = workTeams3.length > 0;
 
@@ -2627,6 +2662,8 @@
             isOt3 = true;
         }
         const baseOt3 = isOt3;
+        if (dayFor('3', 'work')) isOt3 = true;
+        if (dayFor('3', 'off')) isOff3 = true;
         const canWork3 = isOff3;   // 3조가 쉬는 날(토·일·공휴일)은 조별로 특근 지정 가능 (긴급 특근)
         if (wantRest && isOt3) {   // 특근 → 휴무 지정
             isOt3 = false;
@@ -2658,9 +2695,9 @@
         const baseOt4 = Boolean(holidayName) && TEAMS_4.some(team => raw4[team] !== 'off');
         TEAMS_4.forEach(team => {
             let type = raw4[team];
-            if (wantRest && holidayName) type = 'off';   // 특근 → 휴무 지정
+            if ((wantRest && holidayName) || dayFor('4', 'off')) type = 'off';   // 특근·평일 → 휴무 지정
             const isOff = (type === 'off');
-            const isOt = (!isOff && Boolean(holidayName));
+            const isOt = (!isOff && (Boolean(holidayName) || dayFor('4', 'work')));
             shifts4[team] = {
                 type: type,
                 label: SHIFT_META[type].label,
@@ -2689,7 +2726,7 @@
                 }
             });
         }
-        return { dayOfWeek, dateStr, holidayName, canRest, canWork3, isRest, isWork, workTeams: isWork ? workOn3 : [], leave, overtime, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
+        return { dayOfWeek, dateStr, holidayName, canRest, canWork3, isPlainDay, daySet, isRest, isWork, workTeams: isWork ? workOn3 : [], leave, overtime, s3: { shifts: shifts3 }, s4: { shifts: shifts4 } };
     }
 
     // =========================================================
@@ -3342,6 +3379,12 @@
                 `<div class="summary-footnote" style="color:var(--tx-b91c1c);">⚡ 휴무 → 특근으로 바꾼 날 ${workInMonth}일 반영 (3조 3교대 · 날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
         }
 
+        const daySetTxt = describeDaySets(`${year}-${String(month + 1).padStart(2, '0')}-`);
+        if (daySetTxt) {
+            document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
+                `<div class="summary-footnote" style="color:var(--tx-b91c1c);">📌 평일을 직접 바꾼 날: ${daySetTxt} 반영 (날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
+        }
+
         const firstDay = new Date(year, month, 1).getDay();
         const totalDays = new Date(year, month + 1, 0).getDate();
         const prevMonthLastDay = new Date(year, month, 0).getDate();
@@ -3369,6 +3412,16 @@
     }
     function countWorkDays(prefix) {
         return Object.keys(restDays).filter(d => d.startsWith(prefix) && getDayAllInfo(parseDateStr(d)).isWork).length;
+    }
+
+    // 평일에 직접 지정한 특근·휴무 날 수 → "특근 1일·휴무 2일" (없으면 '')
+    function describeDaySets(prefix) {
+        const n = { work: 0, off: 0 };
+        Object.keys(restDays).filter(d => d.startsWith(prefix)).forEach(d => {
+            const set = getDayAllInfo(parseDateStr(d)).daySet;
+            if (set) n[set.kind] += 1;
+        });
+        return [n.work ? `특근 ${n.work}일` : '', n.off ? `휴무 ${n.off}일` : ''].filter(Boolean).join('·');
     }
 
     function getShiftText(shiftData) {
@@ -3412,7 +3465,7 @@
     }
 
     function createDayCell(date, isOtherMonth, todayStr) {
-        const { dayOfWeek, dateStr, holidayName, isRest, isWork, workTeams, leave, overtime, s3, s4 } = getDayAllInfo(date);
+        const { dayOfWeek, dateStr, holidayName, daySet, isRest, isWork, workTeams, leave, overtime, s3, s4 } = getDayAllInfo(date);
         const isToday = (dateStr === todayStr);
 
         const cell = document.createElement('div');
@@ -3423,7 +3476,11 @@
         else if (dayOfWeek === 6) dateClass = 'sat'; 
         
         let dateHtml = `<div class="date-header">`;
-        if (isRest) {
+        if (daySet) {
+            const scopeTxt = daySet.scope ? ` ${daySet.scope}조` : '';
+            const isDayWork = daySet.kind === 'work';
+            dateHtml += `<span class="holiday-name ${isDayWork ? 'work' : 'rest'}" title="평일 → ${isDayWork ? '특근' : '휴무'} 지정 (${daySet.scope ? daySet.scope + '조 3교대만' : '3조·4조 모두'})">${isDayWork ? '⚡ 특근' : '🏖️ 휴무'}${scopeTxt}</span>`;
+        } else if (isRest) {
             dateHtml += `<span class="holiday-name rest" title="특근 → 휴무 지정">🏖️ ${holidayName || '휴무지정'}</span>`;
         } else if (isWork) {
             const teamTxt = workTeams.length < TEAMS_3.length ? ` ${workTeams.join('·')}` : '';
@@ -3783,7 +3840,7 @@
     }
 
     function renderModalPreview() {
-        const { s3, s4, canWork3 } = getDayAllInfo(modalDateObj, modalRestChoice);
+        const { s3, s4, canWork3, isPlainDay, daySet } = getDayAllInfo(modalDateObj, modalRestChoice);
         const off3 = TEAMS_3.every(t => s3.shifts[t].isOff);   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
         // 3조가 쉬는 날: 특근할 조를 조별로 선택
         //  '⚡ 특근'을 누르면 조 선택 줄이 나오고, 기본으로 고른 조 없이 시작 (직접 골라야 반영)
@@ -3802,10 +3859,18 @@
         // 날짜별 지정이 있거나 바꾸는 중일 때만 '원래대로' 버튼 표시
         const showReset = modalRestInitial !== '' || modalRestChoice !== '';
         document.getElementById('restResetChip').classList.toggle('hidden', !showReset);
+        // 평일: 평일 근무·특근·휴무 + 적용할 근무제(3조·4조 모두 / 3조만 / 4조만)
+        restSetting.classList.toggle('plain', isPlainDay);
+        document.getElementById('restNormalChip').classList.toggle('hidden', !isPlainDay);
+        document.getElementById('dayScopeRow').classList.toggle('hidden', !daySet);
+        document.querySelectorAll('#dayScopeRow .scope-chip').forEach(c => {
+            c.classList.toggle('active', Boolean(daySet) && c.getAttribute('data-scope') === daySet.scope);
+        });
         document.querySelectorAll('#restChoiceRow .rest-chip').forEach(chip => {
             const key = chip.getAttribute('data-rest');
             let on;
-            if (key === 'reset') on = (modalRestChoice === '');
+            if (isPlainDay) on = (key === (daySet ? daySet.kind : 'normal'));
+            else if (key === 'reset') on = (modalRestChoice === '');
             else if (showReset && modalRestChoice === '') on = false;
             else if (workMode) on = (key === 'work');
             else on = (key === 'off') === off3;
@@ -3818,11 +3883,26 @@
         chip.addEventListener('click', () => {
             const key = chip.getAttribute('data-rest');
             const prev = modalRestChoice;
+            if (getDayAllInfo(modalDateObj, '').isPlainDay) {
+                const set = parseDayChoice(prev);
+                modalRestChoice = (key === 'work' || key === 'off') ? makeDayChoice(key, set ? set.scope : '') : '';   // 고른 근무제는 유지
+                renderModalPreview();
+                return;
+            }
             modalRestChoice = (key === 'reset') ? '' : key;   // 'work'(3조 전체) / 'off' / '' (원래대로)
             // 3조가 쉬는 날의 '⚡ 특근': 조를 미리 고르지 않음 ('work:' = 특근할 조 고르는 중)
             if (key === 'work' && getDayAllInfo(modalDateObj, '').canWork3) {
                 modalRestChoice = String(prev).startsWith('work') ? prev : 'work:';   // 이미 고른 조는 유지
             }
+            renderModalPreview();
+        });
+    });
+    // 평일 지정을 적용할 근무제
+    document.querySelectorAll('#dayScopeRow .scope-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const set = parseDayChoice(modalRestChoice);
+            if (!set) return;
+            modalRestChoice = makeDayChoice(set.kind, chip.getAttribute('data-scope'));
             renderModalPreview();
         });
     });
@@ -3852,16 +3932,17 @@
     function openMemoModal(dateObj, dateStr) {
         selectedDateStr = dateStr;
         modalDateObj = dateObj;
-        const { holidayName, canRest } = getDayAllInfo(dateObj);
+        const { holidayName, canRest, isPlainDay, daySet, isRest } = getDayAllInfo(dateObj);
         const dowText = ['일', '월', '화', '수', '목', '금', '토'][dateObj.getDay()];
         modalDateTitle.textContent = `${dateStr} (${dowText})`;
         document.getElementById('modalDateSub').innerHTML =
-            `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${canRest ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
+            `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${canRest || isPlainDay ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
 
-        // 특근이 있는 날(또는 3조가 쉬는 토·일·공휴일)만 특근/휴무 선택 표시
-        restSetting.classList.toggle('hidden', !canRest);
+        // 특근이 있는 날, 3조가 쉬는 토·일·공휴일, 일반 평일에 선택 표시
+        restSetting.classList.toggle('hidden', !canRest && !isPlainDay);
         const savedChoice = restDays[dateStr];
-        modalRestInitial = savedChoice === true ? 'off' : (savedChoice === 'off' ? 'off' : makeWorkChoice(parseWorkTeams(savedChoice)));
+        if (isPlainDay) modalRestInitial = daySet ? savedChoice : '';
+        else modalRestInitial = isRest ? 'off' : makeWorkChoice(parseWorkTeams(savedChoice));
         modalRestChoice = modalRestInitial;
 
         // 저장된 근태·메모 불러오기
@@ -4041,7 +4122,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용 · 4조는 고정 OT 월 ${FIXED_OT_4}시간(연 ${FIXED_OT_4 * 12}시간) 포함${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}${countWorkDays(`${year}-`) ? ` · ⚡ 휴무 → 특근으로 바꾼 날 ${countWorkDays(`${year}-`)}일 반영` : ''}${(() => { const lv = countLeaveDays(`${year}-`); return (lv.full + lv.half) ? ` · 🌴 ${lv.teams.map(t => t + '조').join('·')} ${[lv.full ? `연차 ${lv.full}일` : '', lv.half ? `반차 ${lv.half}회` : ''].filter(Boolean).join('·')} 반영` : ''; })()}${(() => { const ov = countOvertime(`${year}-`); return ov.count ? ` · ⏱️ 잔업 ${ov.count}회 ${formatHours(ov.hours)}시간 반영` : ''; })()}</div>
+            <div class="summary-footnote">* ${year}년 1월~12월 전체 일수 누적 기준 · 1교대 ${shiftHourUnit}시간 산정 적용 · 4조는 고정 OT 월 ${FIXED_OT_4}시간(연 ${FIXED_OT_4 * 12}시간) 포함${countRestDays(`${year}-`) ? ` · 🏖️ 특근 → 휴무로 바꾼 날 ${countRestDays(`${year}-`)}일 반영` : ''}${countWorkDays(`${year}-`) ? ` · ⚡ 휴무 → 특근으로 바꾼 날 ${countWorkDays(`${year}-`)}일 반영` : ''}${describeDaySets(`${year}-`) ? ` · 📌 평일을 직접 바꾼 날 ${describeDaySets(`${year}-`)} 반영` : ''}${(() => { const lv = countLeaveDays(`${year}-`); return (lv.full + lv.half) ? ` · 🌴 ${lv.teams.map(t => t + '조').join('·')} ${[lv.full ? `연차 ${lv.full}일` : '', lv.half ? `반차 ${lv.half}회` : ''].filter(Boolean).join('·')} 반영` : ''; })()}${(() => { const ov = countOvertime(`${year}-`); return ov.count ? ` · ⏱️ 잔업 ${ov.count}회 ${formatHours(ov.hours)}시간 반영` : ''; })()}</div>
         `;
     }
 

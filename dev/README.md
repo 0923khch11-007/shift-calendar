@@ -14,6 +14,7 @@
 | `tests/t_overtime.py` | 날짜 창: 내 조·연차·반차·잔업 저장/계산/오류 안내/예전 메모 호환/삭제, 월·연간 집계 |
 | `tests/t_otsplit.py` | 앞잔업·뒷잔업 시각·밤낮·수당, 앞+뒤 동시, 선택 없이 저장 막기, 예전 잔업 기록 합계 유지 |
 | `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
+| `tests/t_weekday.py` | 평일 특근·휴무 지정: 적용 근무제(모두·3조만·4조만), 월간·연간 집계, 원래대로, 공휴일 창은 그대로 |
 | `tests/t_memoclose.py` | 날짜 창 아래 버튼(닫기·저장·삭제) 크기, 키보드가 올라왔을 때 버튼이 보이는지, 지정만 있는 날 삭제 숨김 (루트 앱판 기준) |
 | `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
 | `tests/t_pay.py` | 월급 계산(세전만): 세전 합계, 공제·세후 표시 없음, 예전 입력값 호환, 저장, 좁은 폰 넘침 |
@@ -35,6 +36,7 @@ python3 dev/tests/t_devices.py
 python3 dev/tests/t_overtime.py
 python3 dev/tests/t_otsplit.py
 python3 dev/tests/t_sunwork.py
+python3 dev/tests/t_weekday.py
 python3 dev/tests/t_settings.py
 python3 dev/tests/t_memoclose.py
 python3 dev/tests/t_screenmode.py
@@ -55,7 +57,7 @@ git -c push.negotiate=true push origin main
 - 링크판과 앱판은 같은 원본입니다. 앱판은 `window.SHIFT_APP_SITE = true` 로 구분되어 설치 안내 문구 등이 달라집니다 (`.only-app` / `.only-link`).
 - 사용자 데이터는 모두 각 기기의 localStorage 에만 저장됩니다. 키 이름을 바꾸면 기존 기록이 사라지니 바꾸지 않습니다.
   - `cosmo_unified_memo_v2_YYYY-MM-DD` : 날짜 기록 `{cat, text, team, leave('full'|'half'), ot{h(합계), when:'split', f(앞잔업 시간), b(뒷잔업 시간)}}` (예전 ot `when` 값: `auto` = 뒷잔업으로 읽음, `day`/`night` = 그때 계산 그대로) (예전 cat `leave`/`half` 도 읽음)
-  - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off')
+  - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off', `'work:AC'` = 고른 조만). 평일은 `'dwork'`(특근)·`'doff'`(휴무), 뒤에 `:3`·`:4`가 붙으면 그 근무제만
   - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`, `cosmo_unified_leaveTotal`(연도별 연차 총 일수 `{"2026":15}`)
   - `cosmo_unified_payInfo` : 월급 계산 입력값 `{base 기본급, allow 각종수당}` (예전 공제 설정 값 fam·kid·union·np·hi가 남아 있어도 쓰지 않음)
   - `cosmo_unified_ctrlOpen`(예전 보기 설정 펼침 값, 지금은 예전 사용자 구분용으로 읽기만), `cosmo_unified_noticeSettingsMoved`(위치 변경 안내를 봤는지), `cosmo_unified_screenMode`(화면 모드 `light`|`night`, 없거나 예전 값 `auto`면 라이트)
