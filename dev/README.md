@@ -17,6 +17,7 @@
 | `tests/t_weekday.py` | 평일 특근·휴무 지정: 적용 근무제(모두·3조만·4조만), 월간·연간 집계, 원래대로, 공휴일 창은 그대로 |
 | `tests/t_memoclose.py` | 날짜 창 아래 버튼(닫기·저장·삭제) 크기, 키보드가 올라왔을 때 버튼이 보이는지, 지정만 있는 날 삭제 숨김 (루트 앱판 기준) |
 | `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
+| `tests/t_viewchip.py` | 년·월 옆 근무설정 표시 버튼: 글자·색, 누르면 근무설정 창, 폰 폭별 한 줄 유지 (루트 앱판 기준) |
 | `tests/t_pay.py` | 월급 계산(세전만): 세전 합계, 공제·세후 표시 없음, 예전 입력값 호환, 저장, 좁은 폰 넘침 |
 | `tests/t_screenmode.py` | 화면 모드(라이트·야간) 전환·저장, 예전 자동 값 처리, 강제 다크에서 색 유지, 야간 글자 명암비 (루트 앱판 기준) |
 
@@ -38,6 +39,7 @@ python3 dev/tests/t_otsplit.py
 python3 dev/tests/t_sunwork.py
 python3 dev/tests/t_weekday.py
 python3 dev/tests/t_settings.py
+python3 dev/tests/t_viewchip.py
 python3 dev/tests/t_memoclose.py
 python3 dev/tests/t_screenmode.py
 python3 dev/tests/t_pay.py
