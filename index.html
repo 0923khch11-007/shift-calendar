@@ -1733,8 +1733,6 @@
         .pay-row label { word-break: keep-all; }
         .pay-row .wage-input { width: 132px; flex: none; min-height: 38px; box-sizing: border-box; }
         .pay-note { font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--tx-475569); background: var(--bg-f1f4f8); border-radius: 8px; padding: 8px 10px; margin-top: 8px; word-break: keep-all; }
-        .pay-more { margin-top: 8px; border-top: 1px solid var(--ln-e2e8f0); }
-        .pay-more summary { padding: 11px 0 7px; font-size: 13.5px; font-weight: 800; color: var(--tx-1b64da); cursor: pointer; }
         .pay-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; color: var(--tx-0f172a); font-variant-numeric: tabular-nums; }
         .pay-table caption { text-align: left; font-size: 14px; font-weight: 800; padding: 10px 0 4px; border-top: 1px solid var(--ln-e2e8f0); }
         .pay-table caption small { display: block; margin-top: 2px; }
@@ -1742,11 +1740,9 @@
         .pay-table th:first-child, .pay-table td:first-child { text-align: left; }
         .pay-table th { font-weight: 800; }
         .pay-table td small { font-size: 10.5px; margin-left: 2px; }
-        .pay-table .minus td { color: var(--tx-dc2626); }
-        .pay-table .sum td { font-weight: 800; background: var(--bg-f1f4f8); }
-        .pay-table .net td { font-weight: 900; font-size: 14.5px; background: var(--bg-e8f3ff); color: var(--tx-1b64da); }
-        @media (max-width: 400px) { .pay-card { padding: 12px 10px; } .pay-table { font-size: 12px; } .pay-table td:first-child { white-space: normal; word-break: keep-all; } .pay-table td:first-child small { display: inline-block; } .pay-table .net td { font-size: 13.5px; } }
-        @media (max-width: 340px) { .pay-card { padding: 11px 9px; } .pay-table { font-size: 11.5px; } .pay-table .net td { font-size: 12.5px; } .pay-table td small { font-size: 9.5px; margin-left: 1px; } .pay-row .wage-input { width: 112px; } }
+        .pay-table .sum td { font-weight: 900; font-size: 14.5px; background: var(--bg-e8f3ff); color: var(--tx-1b64da); }
+        @media (max-width: 400px) { .pay-card { padding: 12px 10px; } .pay-table { font-size: 12px; } .pay-table td:first-child { white-space: normal; word-break: keep-all; } .pay-table td:first-child small { display: inline-block; } .pay-table .sum td { font-size: 13.5px; } }
+        @media (max-width: 340px) { .pay-card { padding: 11px 9px; } .pay-table { font-size: 11.5px; } .pay-table .sum td { font-size: 12.5px; } .pay-table td small { font-size: 9.5px; margin-left: 1px; } .pay-row .wage-input { width: 112px; } }
         /* 화면 모드 고르기 (근무설정 맨 위) */
         #screenModeFilter .seg-btn { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
     </style>
@@ -1920,7 +1916,7 @@
                 <ul>
                     <li>화면 맨 아래 <b>월간 OT</b>를 누르면 보고 있는 달의 출근·휴무, 근무별 횟수, 야간 가산, 특근, 잔업, 수당 반영시간이 창으로 떠요. <b>통상시급</b>을 넣으면 예상 금액도 계산돼요.</li>
                     <li><b>고정 OT</b>: 3조·4조 공통 52시간은 같아서 빼고, 4조만 더 받는 <b>월 12시간</b>(주말휴무가 없는 보상)을 4조 수당에 넣어 비교해요. 3조는 이 12시간을 매월 첫째 토요일 특근으로 받아요.</li>
-                    <li><b>월급 계산</b>: 월간 OT 창에 통상시급·<b>기본급</b>·<b>각종수당</b>을 넣으면 그달 OT까지 합친 세전·세후 월급이 나와요. 상여금(기본급 100%)과 고정 OT는 앱이 더하니 수당에 넣지 마세요. 세금은 국세청 간이세액표 기준이고, <b>공제 설정</b>에 가족 수와 명세서의 국민연금·건강보험 금액을 넣으면 더 정확해요.</li>
+                    <li><b>월급 계산</b>: 월간 OT 창에 통상시급·<b>기본급</b>·<b>각종수당</b>을 넣으면 그달 OT까지 합친 <b>세전</b> 월급이 나와요. 상여금(기본급 100%)과 고정 OT는 앱이 더하니 수당에 넣지 마세요.</li>
                     <li>잔업 수당은 연장 1.5배, 특근 날은 8시간 초과 2배, 밤 22~06시는 0.5배를 더해 계산해요 (근로기준법 제56조).</li>
                     <li>맨 아래 <b>연간 비교</b>를 누르면 한 해 전체를 비교해 볼 수 있어요 (2026~2100년).</li>
                     <li>계산값은 근무표 기준 예상치예요. 실제 급여는 급여명세서를 확인하세요.</li>
@@ -2154,15 +2150,6 @@
                 <div class="pay-row"><label for="payBase">기본급</label><input type="text" inputmode="numeric" id="payBase" class="wage-input" placeholder="원"></div>
                 <div class="pay-row"><label for="payAllow">각종수당 합계 <small>근속·직무 등</small></label><input type="text" inputmode="numeric" id="payAllow" class="wage-input" placeholder="원"></div>
                 <div class="pay-note">상여금(기본급 100%)과 고정 OT는 앱이 따로 더해요. 수당 칸에 넣으면 두 번 더해져요.</div>
-                <details class="pay-more">
-                    <summary>⚙️ 공제 설정 <small id="payMoreSum"></small></summary>
-                    <div class="pay-row"><label for="payFam">공제대상 가족 <small>본인 포함</small></label><input type="text" inputmode="numeric" id="payFam" class="wage-input" placeholder="1"></div>
-                    <div class="pay-row"><label for="payKid">그중 8~20세 자녀</label><input type="text" inputmode="numeric" id="payKid" class="wage-input" placeholder="0"></div>
-                    <div class="pay-row"><label for="payUnion">조합비 <small>기본급의 %</small></label><input type="text" inputmode="decimal" id="payUnion" class="wage-input" placeholder="2"></div>
-                    <div class="pay-row"><label for="payNp">국민연금 <small>명세서 금액</small></label><input type="text" inputmode="numeric" id="payNp" class="wage-input" placeholder="자동"></div>
-                    <div class="pay-row"><label for="payHi">건강보험 <small>명세서 금액</small></label><input type="text" inputmode="numeric" id="payHi" class="wage-input" placeholder="자동"></div>
-                    <div class="pay-note">국민연금·건강보험은 회사가 신고한 기준 금액으로 떼요. 명세서의 공제액을 넣으면 세후가 더 정확해요. 장기요양은 빼고 건강보험료만 넣어 주세요.</div>
-                </details>
                 <div id="payResult"></div>
             </div>
             <div id="summaryBody"></div>
@@ -2359,101 +2346,28 @@
     }
 
     // =========================================================
-    // 월급 계산 (세전·세후, 2026-12-23)
+    // 월급 계산 (세전만, 2026-12-23. 세후·공제는 오차 때문에 사용자 결정으로 뺌)
     //  - 세전 = 기본급 + 상여금(기본급 100%, 단협 제39조 제5항) + 각종수당 + 고정 OT 52h(4조 +12h) + 야간·특근·잔업
-    //  - 그달 근무분을 다음 달 10일에 지급 → 소득세는 지급일, 4대보험은 근무한 달 기준
+    //  - 그달 근무분을 다음 달 10일에 지급
     // =========================================================
     const PAY_KEY = 'cosmo_unified_payInfo';
     const FIXED_OT_COMMON = 52;   // 3조·4조 공통 고정 OT (시간 × 통상시급, 사용자가 명세서로 확인)
-    // 근로자 부담 요율. 새해 요율이 확정되면 한 줄 추가 (없는 해는 가장 가까운 앞 연도 값을 씀)
-    //  np 국민연금, hi 건강보험, lt 장기요양(건강보험료 대비), ei 고용보험
-    const PAY_RATES = {
-        2026: { np: 0.0475, hi: 0.03595, lt: 0.1314, ei: 0.009 },
-        2027: { np: 0.05, hi: 0.03595, lt: 0.1390, ei: 0.009 }
-    };
-    // 국민연금 기준소득월액 하한·상한 (매년 7월 변경) [적용 시작 연월, 하한, 상한]
-    const NP_LIMITS = [[202507, 400000, 6370000], [202607, 410000, 6590000]];
-
     let payInfo = {};
     try { payInfo = JSON.parse(localStorage.getItem(PAY_KEY) || '{}') || {}; } catch (e) { payInfo = {}; }
 
-    const floor10 = (v) => Math.floor(v / 10 + 1e-6) * 10;   // 10원 미만 버림
-
-    // 근로소득 간이세액표(소득세법 시행령 별표 2, 2026-02-27 개정)의 산식. mid = 급여 구간의 가운데 값, n = 공제대상 가족 수
-    function taxTableCell(mid, n) {
-        const M = 10000, g = mid * 12;
-        const ded = g <= 500 * M ? g * 0.7
-            : g <= 1500 * M ? 350 * M + (g - 500 * M) * 0.4
-            : g <= 4500 * M ? 750 * M + (g - 1500 * M) * 0.15
-            : g <= 10000 * M ? 1200 * M + (g - 4500 * M) * 0.05
-            : 1475 * M + (g - 10000 * M) * 0.02;
-        const pension = floor10(Math.min(Math.max(Math.floor(mid / 1000) * 1000, 370000), 4490000) * 0.045) * 12;
-        const i = Math.min(n, 3) - 1;
-        let sp = [310, 360, 500][i] * M;
-        if (g <= 3000 * M) sp += g * [0.04, 0.04, 0.07][i];
-        else if (g <= 4500 * M) sp += g * [0.04, 0.04, 0.07][i] - (g - 3000 * M) * 0.05;
-        else if (g <= 7000 * M) sp += g * [0.015, 0.02, 0.05][i];
-        else if (g <= 12000 * M) sp += g * [0.005, 0.01, 0.03][i];
-        if (n >= 3 && g > 4000 * M) sp += (g - 4000 * M) * 0.04;
-        const b = Math.max(0, g - ded - 150 * M * n - pension - sp);
-        const t = b <= 1400 * M ? b * 0.06 : b <= 5000 * M ? b * 0.15 - 126 * M : b <= 8800 * M ? b * 0.24 - 576 * M : b * 0.35 - 1544 * M;
-        const credit = t <= 50 * M ? t * 0.55 : 27.5 * M + (t - 50 * M) * 0.3;
-        const limit = g <= 3300 * M ? 74 * M : g <= 5500 * M ? 66 * M : g <= 7000 * M ? 63 * M : Math.max(63 * M - (g - 7000 * M) * 0.5, 50 * M);
-        const v = floor10((t - Math.min(credit, limit)) / 12);
-        return v >= 1000 ? v : 0;
-    }
-
-    // 월급여액(비과세 제외)·가족 수·자녀 수 → 매달 떼는 소득세
-    function monthlyIncomeTax(pay, fam, kid) {
-        const n = Math.max(1, fam), M = 10000;
-        const cell = (k) => {
-            if (pay >= 1000 * M) return taxTableCell(1000 * M, k);
-            const step = pay < 150 * M ? 5000 : pay < 300 * M ? 10000 : 20000;
-            return taxTableCell(Math.floor(pay / step) * step + step / 2, k);
-        };
-        let tax = n <= 11 ? cell(n) : cell(11) - (cell(10) - cell(11)) * (n - 11);
-        if (pay > 8700 * M) tax += 31034600 + (pay - 8700 * M) * 0.45;
-        else if (pay > 4500 * M) tax += 13394600 + (pay - 4500 * M) * 0.42;
-        else if (pay > 3000 * M) tax += 7394600 + (pay - 3000 * M) * 0.4;
-        else if (pay > 2800 * M) tax += 6610600 + (pay - 2800 * M) * 0.98 * 0.4;
-        else if (pay > 1400 * M) tax += 1397000 + (pay - 1400 * M) * 0.98 * 0.38;
-        else if (pay > 1000 * M) tax += 25000 + (pay - 1000 * M) * 0.98 * 0.35;
-        const kidCut = kid <= 0 ? 0 : kid === 1 ? 20830 : 45830 + (kid - 2) * 33330;
-        return Math.max(0, floor10(tax - kidCut));
-    }
-
-    function payRatesFor(year) {
-        const years = Object.keys(PAY_RATES).map(Number).sort((a, b) => a - b);
-        const from = years.filter(y => y <= year).pop() || years[0];
-        return { from, ...PAY_RATES[from] };
-    }
-
-    // s = 한 조의 월간 통계 → 세전·공제·세후
-    function calcPay(s, year, month) {
-        const base = payInfo.base || 0, w = hourlyWage, r = payRatesFor(year);
+    // s = 한 조의 월간 통계 → 세전
+    function calcPay(s) {
+        const base = payInfo.base || 0, w = hourlyWage;
         const won = (h) => Math.round(h * w);
         const earn = {
             base, bonus: base, allow: payInfo.allow || 0, fixed: won(FIXED_OT_COMMON), fixed4: won(s.fixedOtHours),
             night: won(s.nightBonusHours), ot: won(s.otPaidHours), otx: won(s.otxPaidHours)
         };
-        const gross = Object.values(earn).reduce((a, b) => a + b, 0);
-        const ym = year * 100 + month + 1;
-        const lim = NP_LIMITS.filter(l => l[0] <= ym).pop() || NP_LIMITS[0];
-        const np = payInfo.np != null ? payInfo.np : floor10(Math.min(Math.max(Math.floor(gross / 1000) * 1000, lim[1]), lim[2]) * r.np);
-        const hi = payInfo.hi != null ? payInfo.hi : floor10(gross * r.hi);
-        const tax = monthlyIncomeTax(gross, payInfo.fam || 1, payInfo.kid || 0);
-        const cut = {
-            np, hi, lt: floor10(hi * r.lt), ei: floor10(gross * r.ei), tax, local: floor10(tax * 0.1),
-            union: floor10(base * (payInfo.union != null ? payInfo.union : 2) / 100)
-        };
-        const cutSum = Object.values(cut).reduce((a, b) => a + b, 0);
-        return { earn, gross, cut, cutSum, net: gross - cutSum, rates: r };
+        return { earn, gross: Object.values(earn).reduce((a, b) => a + b, 0) };
     }
 
     function renderPay(year, month) {
         const el = document.getElementById('payResult');
-        const union = payInfo.union != null ? payInfo.union : 2;
-        document.getElementById('payMoreSum').textContent = `가족 ${payInfo.fam || 1}명 · 자녀 ${payInfo.kid || 0}명 · 조합비 ${union}%`;
         if (!payInfo.base) { el.innerHTML = ''; return; }
         const tip = (t) => { el.innerHTML = `<div class="pay-note">${t}</div>`; };
         if (!hourlyWage) return tip('위 「통상시급」을 넣으면 OT까지 합친 월급이 나와요.');
@@ -2464,38 +2378,30 @@
         if (viewMode !== '4SHIFT' && stats3[team]) cols.push({ name: '3조 3교대', s: stats3[team] });
         if (viewMode !== '3SHIFT' && stats4[team]) cols.push({ name: '4조 3교대', s: stats4[team] });
         if (!cols.length) return tip('D조는 4조 3교대에만 있어요. 근무설정에서 4조나 동시비교로 바꿔 주세요.');
-        cols.forEach(c => { c.p = calcPay(c.s, year, month); });
-        const r = cols[0].p.rates, n = (v) => v.toLocaleString('ko-KR');
-        const pct = (v) => `${Math.round(v * 100000) / 1000}%`;
+        cols.forEach(c => { c.p = calcPay(c.s); });
+        const n = (v) => v.toLocaleString('ko-KR');
         const row = (cls, name, note, f) => `<tr class="${cls}"><td>${name}${note ? `<small>${note}</small>` : ''}</td>${cols.map(c => `<td>${f(c)}</td>`).join('')}</tr>`;
         const plus = (name, k, note) => cols.some(c => c.p.earn[k]) ? row('', name, note, c => c.p.earn[k] ? n(c.p.earn[k]) : '–') : '';
         const ot = (name, k, hk) => cols.some(c => c.p.earn[k]) ? row('', name, '', c => c.p.earn[k] ? `${n(c.p.earn[k])}<small>${formatHours(c.s[hk])}h</small>` : '–') : '';
-        const minus = (name, k, note) => row('minus', name, note, c => c.p.cut[k] ? '-' + n(c.p.cut[k]) : '0');
         const payMonth = (month + 1) % 12 + 1;
         el.innerHTML = `<table class="pay-table">
-            <caption>${year}년 ${month + 1}월 예상 월급 · ${team}조<small>${month + 1}월 근무분, ${payMonth}월 10일 지급</small></caption>
+            <caption>${year}년 ${month + 1}월 세전 월급 · ${team}조<small>${month + 1}월 근무분, ${payMonth}월 10일 지급</small></caption>
             <thead><tr><th></th>${cols.map(c => `<th>${c.name}</th>`).join('')}</tr></thead><tbody>
             ${plus('기본급', 'base')}${plus('상여금', 'bonus', '기본급 100%')}${plus('각종수당', 'allow')}${plus('고정 OT', 'fixed', `${FIXED_OT_COMMON}h`)}${plus('고정 OT 추가', 'fixed4', `${FIXED_OT_4}h`)}
             ${ot('야간 가산', 'night', 'nightBonusHours')}${ot('특근', 'ot', 'otPaidHours')}${ot('잔업', 'otx', 'otxPaidHours')}
             ${row('sum', '세전 합계', '', c => n(c.p.gross))}
-            ${minus('국민연금', 'np', payInfo.np != null ? '직접 입력' : pct(r.np))}${minus('건강보험', 'hi', payInfo.hi != null ? '직접 입력' : pct(r.hi))}${minus('장기요양', 'lt', `건보의 ${pct(r.lt)}`)}${minus('고용보험', 'ei', pct(r.ei))}
-            ${minus('소득세', 'tax', '간이세액표')}${minus('지방소득세', 'local', '소득세 10%')}${minus('노동조합비', 'union', `기본급 ${union}%`)}
-            ${row('sum', '공제 합계', '', c => '-' + n(c.p.cutSum))}
-            ${row('net', '세후 예상', '', c => n(c.p.net))}
             </tbody></table>
-            <div class="pay-note">${r.from !== year ? `${year}년 4대보험 요율이 앱에 없어 ${r.from}년 요율로 계산했어요. ` : ''}예상치예요. 연말정산, 4월 건강보험 정산, 비과세(식대 등)는 들어 있지 않아 명세서와 다를 수 있어요.</div>`;
+            <div class="pay-note">세금·보험료를 떼기 전 금액이에요. 실제 급여는 급여명세서를 확인하세요.</div>`;
     }
 
     // 입력칸: 숫자만 받고 바로 저장·다시 계산
-    [['payBase', 'base'], ['payAllow', 'allow'], ['payFam', 'fam', 2], ['payKid', 'kid', 2], ['payUnion', 'union', 4, true], ['payNp', 'np'], ['payHi', 'hi']].forEach(([id, key, max = 9, dec]) => {
+    [['payBase', 'base'], ['payAllow', 'allow']].forEach(([id, key]) => {
         const input = document.getElementById(id);
         if (payInfo[key] != null) input.value = Number(payInfo[key]).toLocaleString('ko-KR');
         input.addEventListener('input', () => {
-            let v = input.value.replace(dec ? /[^0-9.]/g : /[^0-9]/g, '').slice(0, max);
-            if (dec) v = v.replace(/^(\d*\.?\d*).*$/, '$1');
-            const num = parseFloat(v);
-            if (isNaN(num)) delete payInfo[key]; else payInfo[key] = dec ? Math.min(num, 100) : num;
-            input.value = dec ? v : (isNaN(num) ? '' : num.toLocaleString('ko-KR'));
+            const num = parseInt(input.value.replace(/[^0-9]/g, '').slice(0, 9), 10);
+            if (isNaN(num)) delete payInfo[key]; else payInfo[key] = num;
+            input.value = isNaN(num) ? '' : num.toLocaleString('ko-KR');
             localStorage.setItem(PAY_KEY, JSON.stringify(payInfo));
             renderPay(currentDate.getFullYear(), currentDate.getMonth());
         });

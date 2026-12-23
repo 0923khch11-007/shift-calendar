@@ -16,7 +16,7 @@
 | `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
 | `tests/t_memoclose.py` | 날짜 창 아래 버튼(닫기·저장·삭제) 크기, 키보드가 올라왔을 때 버튼이 보이는지, 지정만 있는 날 삭제 숨김 (루트 앱판 기준) |
 | `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
-| `tests/t_pay.py` | 월급 계산: 간이세액표 표본 대조, 세전·세후 합계, 저장, 요율 연도 전환, 좁은 폰 넘침 |
+| `tests/t_pay.py` | 월급 계산(세전만): 세전 합계, 공제·세후 표시 없음, 예전 입력값 호환, 저장, 좁은 폰 넘침 |
 | `tests/t_screenmode.py` | 화면 모드(라이트·야간) 전환·저장, 예전 자동 값 처리, 강제 다크에서 색 유지, 야간 글자 명암비 (루트 앱판 기준) |
 
 ## 고치고 배포하는 순서
@@ -57,9 +57,8 @@ git -c push.negotiate=true push origin main
   - `cosmo_unified_memo_v2_YYYY-MM-DD` : 날짜 기록 `{cat, text, team, leave('full'|'half'), ot{h(합계), when:'split', f(앞잔업 시간), b(뒷잔업 시간)}}` (예전 ot `when` 값: `auto` = 뒷잔업으로 읽음, `day`/`night` = 그때 계산 그대로) (예전 cat `leave`/`half` 도 읽음)
   - `cosmo_unified_restDays` : 날짜별 지정 `{날짜: 'off'|'work'}` (예전 값 `true` = 'off')
   - `cosmo_unified_pinnedTeam`, `cosmo_unified_viewMode`, `cosmo_unified_lastSelectedTeam`, `cosmo_unified_labelStyle`, `cosmo_unified_shiftHourUnit`, `cosmo_unified_hourlyWage`, `cosmo_unified_leaveTotal`(연도별 연차 총 일수 `{"2026":15}`)
-  - `cosmo_unified_payInfo` : 월급 계산 입력값 `{base 기본급, allow 각종수당, fam 가족, kid 자녀, union 조합비 %, np 국민연금, hi 건강보험}` (np·hi 없으면 자동)
+  - `cosmo_unified_payInfo` : 월급 계산 입력값 `{base 기본급, allow 각종수당}` (예전 공제 설정 값 fam·kid·union·np·hi가 남아 있어도 쓰지 않음)
   - `cosmo_unified_ctrlOpen`(예전 보기 설정 펼침 값, 지금은 예전 사용자 구분용으로 읽기만), `cosmo_unified_noticeSettingsMoved`(위치 변경 안내를 봤는지), `cosmo_unified_screenMode`(화면 모드 `light`|`night`, 없거나 예전 값 `auto`면 라이트)
 - 화면 모드: `<html data-screen="light|night">`. 색은 `--bg-…`(바탕)·`--tx-…`(글자)·`--ln-…`(선) 변수로 쓰고, 이름 뒤 값은 라이트 색 코드. 새 색을 넣을 때도 변수로 만들고 야간 묶음(`html[data-screen="night"]`)에 짝을 넣기.
 - 아이폰 대응: 입력칸 글자 16px 이상, 마우스 올림 효과는 `@media (hover: hover)` 안에만, `-webkit-backdrop-filter` 함께 쓰기.
 - 음력 공휴일(설·추석·부처님오신날) 자료 `LUNAR_DAYS` 는 2026~2028년만 있습니다.
-- 월급 계산 요율: `PAY_RATES`(매년 1월)·`NP_LIMITS`(매년 7월)에 새 값을 추가. 간이세액표(소득세법 시행령 별표 2)가 바뀌면 `taxTableCell`·`monthlyIncomeTax`를 고치고 `t_pay.py`의 표본 값도 새 표로 바꾸기.
