@@ -38,7 +38,7 @@ try:
             pg.tap('[data-screen-mode=light]'); check(f'{w} 라이트로 되돌림', st().startswith('light'))
             pg.tap('[data-screen-mode=night]'); pg.tap('#closeSettingsBtn')
             check(f'{w} 메모 기록 그대로', pg.evaluate("()=>JSON.parse(localStorage.getItem('cosmo_unified_memo_v2_2026-12-22')).text") == '기록')
-            low = pg.evaluate(LOW)
+            pg.add_style_tag(content='*{transition:none!important}'); pg.clock.run_for(500); pg.wait_for_timeout(500); low = pg.evaluate(LOW)
             for m in ('settingsModal','helpModal','summaryModal','annualModal','a2hsModal','movedModal'):
                 if not pg.evaluate("m=>!!document.getElementById(m)&&(document.getElementById(m).classList.add('active'),true)", m): bad.append('없는 창 '+m); continue
                 low += pg.evaluate(LOW); pg.evaluate("m=>document.getElementById(m).classList.remove('active')", m)

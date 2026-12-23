@@ -24,23 +24,23 @@ async def main():
         print('전 1월', await pg.evaluate(ST,[2027,0,'A']))
         # ① 내 조 미선택 → 잔업 저장 시도
         await pg.evaluate(CLICK,dAft); print('① 내 조 칸:', await pg.evaluate(MINE))
-        await pg.click('#attRow [data-att=ot]'); print('   잔업 누름:', await pg.evaluate(MSG))
+        await pg.click('#attRow [data-att=ot]'); await pg.click('#otBackRow [data-h="4"]'); print('   잔업 누름:', await pg.evaluate(MSG))
         await pg.click('#saveMemoBtn'); print('   저장 →', await pg.evaluate(MSG))
         await pg.click('#myTeamRow [data-team=A]'); print('   A 선택 → 내 조:', await pg.evaluate(MINE)); print('   계산:', await pg.evaluate(MSG))
         await pg.locator('#memoModal .modal-content').screenshot(path=OUT+'ot_modal_360.png')
         await pg.click('#saveMemoBtn'); print('   저장 후 칸:', await pg.evaluate(CELL,dAft)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ② 내 조 강조 A → 3조 오전 / 4조 야간 날 잔업 2h
         await pg.click('#settingsBtn'); await pg.click('.pin-btn[data-pin=A]'); await pg.click('#closeSettingsBtn')   # 하단 바 설정 창에서
-        await pg.evaluate(CLICK,dMor); await pg.click('#attRow [data-att=ot]'); await pg.click('#otHourRow [data-h="2"]')
+        await pg.evaluate(CLICK,dMor); await pg.click('#attRow [data-att=ot]'); await pg.click('#otBackRow [data-h="2"]')
         print('② 내 조:', await pg.evaluate(MINE)); print('   계산:', await pg.evaluate(MSG))
         await pg.fill('#memoInput','라인 정비'); await pg.click('#memoCatRow [data-cat=ot]'); await pg.click('#saveMemoBtn')
         print('   칸:', await pg.evaluate(CELL,dMor)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ③ 휴일 특근 날 잔업 (2027-02-08 설연휴)
-        await pg.evaluate(CLICK,'2027-02-08'); await pg.click('#attRow [data-att=ot]'); print('③ 설연휴 2/8 계산:', await pg.evaluate(MSG))
-        await pg.click('#otWhenRow [data-when=night]'); print('   밤으로 바꿈:', await pg.evaluate(MSG)); await pg.click('#saveMemoBtn')
+        await pg.evaluate(CLICK,'2027-02-08'); await pg.click('#attRow [data-att=ot]'); await pg.click('#otBackRow [data-h="4"]'); print('③ 설연휴 2/8 계산:', await pg.evaluate(MSG))
+        await pg.click('#otBackRow [data-h="4"]'); await pg.click('#otFrontRow [data-h="4"]'); print('   앞잔업으로 바꿈:', await pg.evaluate(MSG)); await pg.click('#saveMemoBtn')
         print('   2월', await pg.evaluate(ST,[2027,1,'A']))
         # ④ 연차 누르면 잔업 꺼짐·비활성, 반차+잔업
-        await pg.evaluate(CLICK,dAft); print('④ 다시 열기: 잔업', await pg.evaluate("()=>document.querySelector('#attRow [data-att=ot]').classList.contains('active')"), '시간', await pg.evaluate("()=>document.querySelector('#otHourRow .active').textContent"))
+        await pg.evaluate(CLICK,dAft); print('④ 다시 열기: 잔업', await pg.evaluate("()=>document.querySelector('#attRow [data-att=ot]').classList.contains('active')"), '시간', await pg.evaluate("()=>document.querySelector('#otDetail .hour-chip.active').textContent"))
         await pg.click('#attRow [data-att=full]'); print('   연차 누름: 잔업활성', await pg.evaluate("()=>document.querySelector('#attRow [data-att=ot]').classList.contains('active')"), '잔업버튼 비활성', await pg.evaluate("()=>document.querySelector('#attRow [data-att=ot]').disabled"), '|', await pg.evaluate(MSG))
         await pg.click('#attRow [data-att=half]'); await pg.click('#attRow [data-att=ot]'); print('   반차+잔업:', await pg.evaluate(MSG)); await pg.click('#saveMemoBtn')
         print('   칸:', await pg.evaluate(CELL,dAft)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))

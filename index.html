@@ -1013,12 +1013,15 @@
         .att-detail { margin-top: 9px; border: 1px solid var(--ln-fed7aa); background: var(--bg-fff7ed); border-radius: 11px; padding: 10px 11px; }
         .detail-label { font-size: 11.5px; font-weight: 900; color: var(--tx-9a3412); margin: 2px 0 6px; }
         .hour-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
-        .hour-chip, .when-chip {
+        .hour-chip {
             border: 1.5px solid var(--ln-fdba74); background: var(--bg-ffffff); color: var(--tx-9a3412);
             font-size: 13px; font-weight: 800; min-height: 38px; border-radius: 9px; cursor: pointer; padding: 4px 2px;
         }
-        .hour-chip.active, .when-chip.active { background: #ea580c; border-color: #ea580c; color: #ffffff; }
-        .when-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 5px; }
+        .hour-chip.active { background: #ea580c; border-color: #ea580c; color: #ffffff; }
+        .hour-grid:last-child { margin-bottom: 1px; }
+        .ot-label { display: flex; justify-content: space-between; gap: 2px 8px; flex-wrap: wrap; }
+        .ot-label b { margin-left: auto; font-weight: 800; color: var(--tx-64748b); white-space: nowrap; }
+        .ot-label b.on { color: var(--tx-c2410c); }
         .att-msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--tx-475569); line-height: 1.5; }
         .att-msg:empty { display: none; }
         .att-msg.error { color: var(--tx-dc2626); font-weight: 900; }
@@ -1040,6 +1043,7 @@
         #memoModal.kb-open .memo-modal { max-height: 100%; }
         #memoModal.kb-open .memo-head { padding-top: 10px; padding-bottom: 8px; }
         #memoModal.kb-open .memo-actions { padding-top: 8px; padding-bottom: 8px; }
+        .memo-badge .otx-short { display: none; }
         .memo-badge.cat-otx { background-color: var(--bg-ffedd5); color: var(--tx-c2410c); border: 1px solid var(--ln-fdba74); font-weight: 800; }
         @media (max-width: 768px) {
             #memoModal { padding: 10px; align-items: flex-end; }
@@ -1246,6 +1250,8 @@
             .month-bar .nav-btn { min-width: 44px; min-height: 40px; justify-content: center; padding: 6px 12px; }
             h1 { font-size: 18px; }
             .memo-badge { font-size: 9px; padding: 2px; }
+            .memo-badge .otx-full { display: none; }
+            .memo-badge .otx-short { display: inline; margin: 0 auto; }
         }
 
         /* 휴대폰·터치 기기: 입력칸 글자 16px 이상 (아이폰은 더 작으면 누를 때 화면이 확대됨) */
@@ -1883,7 +1889,7 @@
                 <ul>
                     <li><b>내 조</b>를 고르면 그날 내 근무가 크게 보여요.</li>
                     <li><b>이 날 근무</b>: 공휴일 특근 ↔ 휴무를 그날 하루만 바꿔요. 3조가 쉬는 토·일·공휴일에는 <b>⚡ 특근</b>을 누른 뒤 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있어요. <b>↺ 원래대로</b>로 되돌려요.</li>
-                    <li><b>근태</b>: 🌴 연차(1일)·🌗 반차(0.5일)·⏱️ 잔업(1~6시간, 낮·밤 자동)을 내 조 기준으로 넣어요. 다시 누르면 해제돼요. 월간 집계에 한 해 연차 일수를 넣으면 <b>남은 연차</b>가 보여요.</li>
+                    <li><b>근태</b>: 🌴 연차(1일)·🌗 반차(0.5일)·⏱️ 잔업을 내 조 기준으로 넣어요. 다시 누르면 해제돼요. 잔업은 <b>앞잔업</b>(근무 시작 전)·<b>뒷잔업</b>(근무 끝난 뒤) 줄에서 시간을 고르면 실제 시각과 낮·밤이 자동으로 계산돼요. 월간 집계에 한 해 연차 일수를 넣으면 <b>남은 연차</b>가 보여요.</li>
                     <li><b>메모</b>: 📝 일반·⚡ 특근·대근 중 고르고 글을 적어요.</li>
                 </ul>
             </section>
@@ -2051,8 +2057,8 @@
                     <button type="button" class="att-chip" data-att="ot">⏱️ 잔업</button>
                 </div>
                 <div class="att-detail hidden" id="otDetail">
-                    <div class="detail-label">잔업 시간</div>
-                    <div class="hour-grid" id="otHourRow">
+                    <div class="detail-label ot-label"><span>앞잔업</span><b id="otTimeF"></b></div>
+                    <div class="hour-grid" id="otFrontRow" data-pos="f">
                         <button type="button" class="hour-chip" data-h="1">1h</button>
                         <button type="button" class="hour-chip" data-h="2">2h</button>
                         <button type="button" class="hour-chip" data-h="3">3h</button>
@@ -2060,11 +2066,14 @@
                         <button type="button" class="hour-chip" data-h="5">5h</button>
                         <button type="button" class="hour-chip" data-h="6">6h</button>
                     </div>
-                    <div class="detail-label">시간대</div>
-                    <div class="when-row" id="otWhenRow">
-                        <button type="button" class="when-chip" data-when="auto">자동 (근무 따라)</button>
-                        <button type="button" class="when-chip" data-when="day">☀️ 낮</button>
-                        <button type="button" class="when-chip" data-when="night">🌙 밤 22~06</button>
+                    <div class="detail-label ot-label"><span>뒷잔업</span><b id="otTimeB"></b></div>
+                    <div class="hour-grid" id="otBackRow" data-pos="b">
+                        <button type="button" class="hour-chip" data-h="1">1h</button>
+                        <button type="button" class="hour-chip" data-h="2">2h</button>
+                        <button type="button" class="hour-chip" data-h="3">3h</button>
+                        <button type="button" class="hour-chip" data-h="4">4h</button>
+                        <button type="button" class="hour-chip" data-h="5">5h</button>
+                        <button type="button" class="hour-chip" data-h="6">6h</button>
                     </div>
                 </div>
                 <div class="att-msg" id="attMsg"></div>
@@ -2195,10 +2204,32 @@
     function overtimeFactor(shift, night) {
         return (shift.isOvertime ? 2.0 : 1.5) + (night ? 0.5 : 0);
     }
-    function overtimeIsNight(shift, when) {
-        if (when === 'night') return true;
-        if (when === 'day') return false;
-        return shift.type === 'afternoon';   // 자동: 오후조 잔업은 22시 이후
+    // 잔업 기록 → 그날 근무에 맞춘 실제 시간대·수당.  앞잔업 = 근무 시작 전, 뒷잔업 = 근무 끝난 뒤
+    const SHIFT_START = { morning: 6, afternoon: 14, night: 22 };
+    const formatClock = (h, isEnd) => (isEnd && h % 24 === 0) ? '24:00' : String((h + 24) % 24).padStart(2, '0') + ':00';
+    function overtimeRange(shift, pos, h) {   // pos: 'f' 앞 / 'b' 뒤
+        const start = SHIFT_START[shift.type];
+        const from = pos === 'f' ? start - h : start + 8;
+        let nightH = 0;
+        for (let t = from; t < from + h; t++) {
+            const c = (t + 24) % 24;
+            if (c >= 22 || c < 6) nightH += 1;
+        }
+        return { pos, h, nightH, text: `${formatClock(from)}~${formatClock(from + h, true)}` };
+    }
+    function calcOvertime(shift, ot) {
+        // 예전 기록에서 낮/밤을 직접 고른 것은 그때 계산 그대로
+        const parts = ot.old ? [{ pos: '', h: ot.h, nightH: ot.old === 'night' ? ot.h : 0, text: ot.old === 'night' ? '밤' : '낮' }]
+            : [['f', ot.f], ['b', ot.b]].filter(x => x[1] > 0).map(([pos, h]) => overtimeRange(shift, pos, h));
+        const h = parts.reduce((a, x) => a + x.h, 0);
+        const nightH = parts.reduce((a, x) => a + x.nightH, 0);
+        return { h, nightH, parts, paid: (h - nightH) * overtimeFactor(shift, false) + nightH * overtimeFactor(shift, true) };
+    }
+    function overtimeName(ot, short) {   // short: 폰 달력 칸처럼 좁은 곳
+        if (short) return ot.old ? `⏱️${ot.h}h` : (ot.f && ot.b ? `앞${ot.f} 뒤${ot.b}` : `⏱️${ot.f ? '앞' + ot.f : '뒤' + ot.b}h`);
+        if (ot.old) return `잔업 ${formatHours(ot.h)}h`;
+        if (ot.f && ot.b) return `잔업 앞${ot.f}·뒤${ot.b}h`;
+        return ot.f ? `앞잔업 ${ot.f}h` : `뒷잔업 ${ot.b}h`;
     }
 
     // =========================================================
@@ -2564,8 +2595,7 @@
                 if (!sh || sh.isOff) return;
                 if (rec.leave) { sh.leave = rec.leave; leave = { team: recTeam, kind: rec.leave }; }
                 if (rec.ot && sh.leave !== 'full') {
-                    const night = overtimeIsNight(sh, rec.ot.when);
-                    sh.extra = { h: rec.ot.h, night, paid: rec.ot.h * overtimeFactor(sh, night) };
+                    sh.extra = calcOvertime(sh, rec.ot);
                     overtime = { team: recTeam, h: rec.ot.h };
                 }
             });
@@ -2619,7 +2649,7 @@
                     if (info.extra) {   // 잔업
                         s.otxCount += 1;
                         s.otxHours += info.extra.h;
-                        if (info.extra.night) s.otxNightHours += info.extra.h;
+                        s.otxNightHours += info.extra.nightH;
                         s.otxPaidHours += info.extra.paid;
                     }
                 }
@@ -2641,7 +2671,7 @@
                     if (info.extra) {   // 잔업
                         s.otxCount += 1;
                         s.otxHours += info.extra.h;
-                        if (info.extra.night) s.otxNightHours += info.extra.h;
+                        s.otxNightHours += info.extra.nightH;
                         s.otxPaidHours += info.extra.paid;
                     }
                 }
@@ -3055,7 +3085,14 @@
     function getDayRecord(dateStr) {
         const m = getMemoData(dateStr);
         if (!m) return null;
-        const ot = (m.ot && Number(m.ot.h) > 0) ? { h: Number(m.ot.h), when: m.ot.when || 'auto' } : null;
+        // 잔업: 새 기록 {h 합계, when:'split', f 앞, b 뒤} / 예전 '자동'은 뒷잔업 / 예전 낮·밤 직접 선택은 old로 유지
+        let ot = null;
+        if (m.ot && Number(m.ot.h) > 0) {
+            const h = Number(m.ot.h), when = m.ot.when;
+            if (when === 'split') ot = { h, f: Number(m.ot.f) || 0, b: Number(m.ot.b) || 0 };
+            else if (when === 'day' || when === 'night') ot = { h, f: 0, b: 0, old: when };
+            else ot = { h, f: 0, b: h };
+        }
         return {
             cat: TEXT_CATS.includes(m.cat) ? m.cat : 'general',
             text: m.text || '',
@@ -3354,9 +3391,9 @@
         const rec = getDayRecord(dateStr);
         if (rec && rec.ot) {
             const recTeam = rec.team || defaultLeaveTeam();
-            const nightAny = [s3.shifts[recTeam], s4.shifts[recTeam]].some(sh => sh && sh.extra && sh.extra.night);
-            const label = overtime ? `⏱️ ${recTeam}조 잔업 ${formatHours(rec.ot.h)}h${nightAny ? ' 🌙' : ''}` : `⏱️ 잔업 ${formatHours(rec.ot.h)}h (미반영)`;
-            memoHtml += `<div class="memo-badge cat-otx" title="${label}">${label}</div>`;
+            const nightAny = [s3.shifts[recTeam], s4.shifts[recTeam]].some(sh => sh && sh.extra && sh.extra.nightH > 0);
+            const label = overtime ? `⏱️ ${recTeam}조 ${overtimeName(rec.ot)}${nightAny ? ' 🌙' : ''}` : `⏱️ ${overtimeName(rec.ot)} (미반영)`;
+            memoHtml += `<div class="memo-badge cat-otx" title="${label}"><span class="otx-full">${label}</span><span class="otx-short">${overtimeName(rec.ot, true)}</span></div>`;
         }
         if (rec && rec.leave && !leave) {
             const lt = LEAVE_LABEL[rec.leave];
@@ -3508,8 +3545,13 @@
     let modalTeam = '';          // 적용할 내 조
     let modalLeave = '';         // '' / 'full'(연차) / 'half'(반차)
     let modalOt = false;         // 잔업 여부
-    let modalOtHours = 4;
-    let modalOtWhen = 'auto';    // 'auto'(근무 따라) / 'day' / 'night'
+    let modalOtF = 0;            // 앞잔업 시간 (0 = 없음)
+    let modalOtB = 0;            // 뒷잔업 시간
+    let modalOtOld = null;       // 예전 낮/밤 직접 선택 기록 { h, when } (앞·뒤를 새로 고르면 비움)
+    function getModalOt() {
+        if (modalOtOld) return { h: modalOtOld.h, f: 0, b: 0, old: modalOtOld.when };
+        return (modalOtF || modalOtB) ? { h: modalOtF + modalOtB, f: modalOtF, b: modalOtB } : null;
+    }
     const attMsg = document.getElementById('attMsg');
     const otDetail = document.getElementById('otDetail');
 
@@ -3543,11 +3585,25 @@
             c.disabled = (k === 'ot' && modalLeave === 'full');   // 연차 날은 잔업 없음
         });
         otDetail.classList.toggle('hidden', !modalOt);
-        document.querySelectorAll('#otHourRow .hour-chip').forEach(c => c.classList.toggle('active', Number(c.getAttribute('data-h')) === modalOtHours));
-        document.querySelectorAll('#otWhenRow .when-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-when') === modalOtWhen));
+        const modalOtRec = getModalOt();
+        [['otFrontRow', modalOtF], ['otBackRow', modalOtB]].forEach(([id, h]) =>
+            document.querySelectorAll(`#${id} .hour-chip`).forEach(c => c.classList.toggle('active', Number(c.getAttribute('data-h')) === h)));
 
         // 내 조 그날 근무 (크게)
         const mine = getMyBaseShifts();
+        // 앞·뒤 줄 오른쪽: 고르면 실제 시각, 안 골랐으면 기준 시각 (3조·4조 근무가 다르면 따로)
+        const working = mine.filter(m => !m.sh.isOff);
+        const sameShift = working.every(m => m.sh.type === working[0].sh.type);
+        [['otTimeF', 'f', modalOtF], ['otTimeB', 'b', modalOtB]].forEach(([id, pos, h]) => {
+            const one = ({ sh }) => {
+                if (!h) return pos === 'f' ? `${formatClock(SHIFT_START[sh.type])} 전` : `${formatClock(SHIFT_START[sh.type] + 8)} 후`;
+                const x = overtimeRange(sh, pos, h);
+                return `${x.text} ${x.nightH ? '🌙' : '☀️'}`;
+            };
+            const el = document.getElementById(id);
+            el.textContent = !working.length ? '' : (sameShift ? one(working[0]) : working.map(m => `${m.short} ${one(m)}`).join(' · '));
+            el.classList.toggle('on', h > 0);
+        });
         const lines = document.getElementById('myShiftLines');
         if (!modalTeam) {
             lines.innerHTML = `<div class="my-shift-empty">내 조를 고르면 그날 근무가 크게 보이고, 연차·반차·잔업을 넣을 수 있어요.</div>`;
@@ -3556,7 +3612,7 @@
                 let cls = sh.isOff ? 'off' : (sh.isOvertime ? 'ot' : sh.type);
                 let txt = sh.isOff ? '휴무' : `${sh.label} ${SHIFT_TIME[sh.type] || ''}${sh.isOvertime ? '<small>특근</small>' : ''}`;
                 if (!sh.isOff && modalLeave) { cls = 'off'; txt = `${sh.label} → ${LEAVE_LABEL[modalLeave]}`; }
-                if (!sh.isOff && modalOt && modalLeave !== 'full') txt += `<small>+잔업 ${modalOtHours}h</small>`;
+                if (!sh.isOff && modalOt && modalOtRec && modalLeave !== 'full') txt += `<small>+${modalOtF && modalOtB ? `잔업 ${modalOtRec.h}h` : overtimeName(modalOtRec)}</small>`;
                 return `<div class="my-shift-line"><span class="sys">${sys}</span><span class="my-shift-pill ${cls}">${txt}</span></div>`;
             }).join('');
         }
@@ -3571,12 +3627,17 @@
             mine.forEach(({ short, sh }) => {
                 if (sh.isOff) { parts.push(`${short}: 휴무라 반영 안 됨`); return; }
                 if (modalLeave) parts.push(`${short}: ${sh.label} → <b>${LEAVE_LABEL[modalLeave]}</b> (출근·수당 ${modalLeave === 'full' ? '1일' : '0.5일'} 빠짐)`);
-                if (modalOt && modalLeave !== 'full') {
-                    const night = overtimeIsNight(sh, modalOtWhen);
-                    const f = overtimeFactor(sh, night);
-                    parts.push(`${short}: ${sh.label} 뒤 ${night ? '🌙 밤' : '☀️ 낮'} 잔업 ${modalOtHours}h → 실근로 +${modalOtHours}h · 수당 산정 <b>${formatHours(modalOtHours * f)}h</b> (${sh.isOvertime ? '휴일 8h 초과 2배' : '연장 1.5배'}${night ? ' + 야간 0.5배' : ''})`);
+                if (modalOt && modalOtRec && modalLeave !== 'full') {
+                    const x = calcOvertime(sh, modalOtRec);
+                    const when = x.parts.map(q => `${q.pos === 'f' ? '앞 ' : q.pos === 'b' ? '뒤 ' : ''}${q.text} ${q.nightH ? '🌙' : '☀️'}`).join(' + ');
+                    const nightTxt = !x.nightH ? '' : (x.nightH === x.h ? ' + 야간 0.5배' : ` + 밤 ${x.nightH}h 야간 0.5배`);
+                    parts.push(`${short}: ${sh.label} ${when} 잔업 → 실근로 +${formatHours(x.h)}h · 수당 산정 <b>${formatHours(x.paid)}h</b> (${sh.isOvertime ? '휴일 8h 초과 2배' : '연장 1.5배'}${nightTxt})`);
                 }
             });
+            if (modalOt && working.length) {
+                if (!modalOtRec) parts.push('👆 앞잔업이나 뒷잔업 시간을 골라 주세요. (둘 다 가능, 다시 누르면 해제)');
+                else if (modalOtOld) parts.push(`예전에 ${modalOtOld.when === 'night' ? '밤' : '낮'}으로 넣은 기록이에요. 앞·뒤 시간을 고르면 새로 바뀌어요.`);
+            }
             if (modalLeave && mine.some(m => !m.sh.isOff)) {
                 const yr = modalDateObj.getFullYear();
                 const lt = getLeaveTotal(yr);
@@ -3607,12 +3668,11 @@
         }
         updateAttUI();
     }));
-    document.querySelectorAll('#otHourRow .hour-chip').forEach(c => c.addEventListener('click', () => {
-        modalOtHours = Number(c.getAttribute('data-h'));
-        updateAttUI();
-    }));
-    document.querySelectorAll('#otWhenRow .when-chip').forEach(c => c.addEventListener('click', () => {
-        modalOtWhen = c.getAttribute('data-when');
+    document.querySelectorAll('#otDetail .hour-chip').forEach(c => c.addEventListener('click', () => {
+        const h = Number(c.getAttribute('data-h'));
+        modalOtOld = null;
+        if (c.parentElement.getAttribute('data-pos') === 'f') modalOtF = (modalOtF === h) ? 0 : h;
+        else modalOtB = (modalOtB === h) ? 0 : h;
         updateAttUI();
     }));
 
@@ -3719,8 +3779,10 @@
         modalTeam = (rec && rec.team) || defaultLeaveTeam();
         modalLeave = rec ? rec.leave : '';
         modalOt = Boolean(rec && rec.ot);
-        modalOtHours = (rec && rec.ot) ? rec.ot.h : 4;
-        modalOtWhen = (rec && rec.ot) ? rec.ot.when : 'auto';
+        const savedOt = rec && rec.ot;
+        modalOtF = savedOt ? savedOt.f : 0;   // 기본 선택 없음: 앞·뒤를 직접 골라야 저장
+        modalOtB = savedOt ? savedOt.b : 0;
+        modalOtOld = (savedOt && savedOt.old) ? { h: savedOt.h, when: savedOt.old } : null;
         // '노조·회의' 선택지는 없앰(2026-12-17): 예전 기록은 달력에 그대로 보이고, 열어서 저장하면 '일반'으로 바뀜
         selectedMemoCat = (rec && rec.cat !== 'union') ? rec.cat : 'general';
         updateCatChips();
@@ -3777,12 +3839,13 @@
                 updateAttUI(`그날 ${modalTeam}조는 휴무라 연차·반차·잔업을 넣을 수 없어요. (휴일 근무는 위 '이 날 근무'에서 특근 조를 지정)`);
                 return;
             }
+            if (modalOt && modalLeave !== 'full' && !getModalOt()) { updateAttUI('앞잔업이나 뒷잔업 시간을 골라 주세요. (잔업이 없으면 ⏱️ 잔업을 다시 눌러 해제)'); return; }
         }
         commitRestChoice();
         const recObj = { cat: selectedMemoCat, text };
         if (modalLeave || modalOt) recObj.team = modalTeam;
         if (modalLeave) recObj.leave = modalLeave;
-        if (modalOt && modalLeave !== 'full') recObj.ot = { h: modalOtHours, when: modalOtWhen };
+        if (modalOt && modalLeave !== 'full') recObj.ot = modalOtOld ? { ...modalOtOld } : { h: modalOtF + modalOtB, when: 'split', f: modalOtF, b: modalOtB };
         const key = `cosmo_unified_memo_v2_${selectedDateStr}`;
         if (text || recObj.leave || recObj.ot) localStorage.setItem(key, JSON.stringify(recObj));
         else localStorage.removeItem(key);
