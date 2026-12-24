@@ -1648,6 +1648,16 @@
         /* 좁은 폰: 테두리가 생긴 만큼 칸 안 여백을 줄여 '오전' 등이 두 줄로 꺾이지 않게 */
         @media (max-width: 480px) { .dual-col { padding: 2px 1px; } .mini-badge { padding: 2px 1.5px; letter-spacing: -0.7px; } }
         @media (max-width: 400px) { .day-cell { padding: 3px 2px; } }
+        /* 폰 근무 글자 크게 (2026-12-24): 조 이름은 작게, 오전·오후·야간·휴무는 크게. PC는 그대로 */
+        @media (max-width: 768px) {
+            .mini-badge { font-size: 12px; font-weight: 800; padding: 2px 3px; letter-spacing: -0.7px; line-height: 1.35; }
+            .mini-badge, .mini-badge.overtime { border-radius: 7px; }
+            .mini-badge > span:first-child { font-size: 10px; font-weight: 700; }
+            #calendarBody .shift-badge > span:last-child { font-size: 13px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+            #calendarBody.compare-one .shift-badge > span:last-child { font-size: 15px; font-weight: 900; }
+        }
+        @media (max-width: 480px) { .mini-badge { padding: 2px 1.5px; letter-spacing: -0.9px; } }
+        @media (max-width: 350px) { .mini-badge { font-size: 11px; } .mini-badge > span:first-child { font-size: 9px; } #calendarBody.compare-one .shift-badge > span:last-child { font-size: 14px; } }
         /* 근무설정 창 (2026-12-22): 묶음마다 제목 아래에 버튼 */
         .settings-body { display: flex; flex-direction: column; gap: 18px; padding-bottom: 6px; }
         .settings-body .control-row { flex-direction: column; align-items: stretch; gap: 18px; }
