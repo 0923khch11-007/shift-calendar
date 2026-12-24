@@ -64,7 +64,7 @@ with sync_playwright() as p:
     # 3조 휴무·4조 근무인 날: 새 연차는 막고, 이미 저장된 연차는 메모를 고쳐 저장 가능
     off = pg.evaluate("()=>{for(let d=1;d<=31;d++){const x=new Date(2026,11,d),i=getDayAllInfo(x,undefined,true);if(i.s3.shifts.B.isOff&&!i.s4.shifts.B.isOff)return formatDateStr(x)}}")
     view('3SHIFT', 'B', day=off); pg.click('#attRow [data-att=full]'); pg.click('#saveMemoBtn')
-    assert '휴무라' in pg.inner_text('#attMsg') and saved(off) is None; pg.click('#closeMemoBtn')
+    assert '휴무라' in pg.inner_text('#attMsg') and saved(off) is None; pg.click('#closeMemoBtn'); pg.click('#memoAskDropBtn')
     put({'cat': 'general', 'text': '', 'team': 'B', 'leave': 'full'}, off)
     view('3SHIFT', 'B', day=off); pg.fill('#memoInput', '글'); pg.click('#saveMemoBtn')
     assert saved(off)['text'] == '글' and saved(off)['leave'] == 'full', saved(off)

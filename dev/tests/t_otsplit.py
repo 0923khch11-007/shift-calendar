@@ -54,7 +54,7 @@ try:
         g.evaluate("localStorage.removeItem('%s')" % (KEY + D['morning'])); g.evaluate(OPEN, D['morning']); g.click('[data-att=ot]')
         g.click('#otFrontRow [data-h="3"]'); g.click('#otFrontRow [data-h="3"]'); g.click('#saveMemoBtn')
         ok('선택 없이 저장 막힘', [g.evaluate("k=>localStorage.getItem(k)", KEY + D['morning']), g.is_visible('#memoModal'), 'error' in g.get_attribute('#attMsg', 'class')], [None, True, True])
-        g.click('#closeMemoBtn')
+        g.click('#closeMemoBtn'); g.click('#memoAskDropBtn')
         # 4) 예전 기록: 계산 유지, 메모만 고쳐 저장해도 유지
         for t, w, want in (('morning', 'auto', 6), ('afternoon', 'auto', 8), ('night', 'auto', 6), ('afternoon', 'day', 6), ('afternoon', 'night', 8), ('morning', 'night', 8), ('morning', 'day', 6), ('night', 'night', 8), ('mix', 'night', 8), ('mix', 'auto', 6)):
             g.evaluate("([k,w])=>localStorage.setItem(k,JSON.stringify({cat:'general',text:'',team:'A',ot:{h:4,when:w}}))", [KEY + D[t], w])

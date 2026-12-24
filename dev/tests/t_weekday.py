@@ -41,7 +41,7 @@ try:
         pg.evaluate(CLICK, D); check('처음 선택 칸', pg.evaluate(CHIPS) == '평일 근무●|⚡ 특근|🏖️ 휴무', pg.evaluate(CHIPS)); pg.click('#saveMemoBtn')
         expect('그냥 저장하면 그대로', base, '', '{}')
         pick(W, save=False); check('특근 누름', pg.evaluate(CHIPS) == '평일 근무|⚡ 특근●|🏖️ 휴무|3조·4조●|3조만|4조만|↺ 원래대로 (달력 기본값)', pg.evaluate(CHIPS))
-        pg.wait_for_timeout(300); pg.screenshot(path=OUT+'wd_modal.png'); pg.click('#closeMemoBtn'); expect('닫기는 저장 안 함', base, '', '{}')
+        pg.wait_for_timeout(300); pg.screenshot(path=OUT+'wd_modal.png'); pg.click('#closeMemoBtn'); pg.click('#memoAskDropBtn'); expect('닫기는 저장 안 함', base, '', '{}')
         w4, o4 = t4.replace('일','특'), '휴'*4
         pick(W); expect('특근 모두', '특특특/'+w4, '⚡ 특근', '{"%s":"dwork"}' % S)
         pick(SC(3)); expect('특근 3조만', '특특특/'+t4, '⚡ 특근 3조', '{"%s":"dwork:3"}' % S)
@@ -62,8 +62,8 @@ try:
         a = pg.evaluate(PAY); pick(W); b = pg.evaluate(PAY)
         check('특근 수당 +12h', b[0]-a[0] == 120000 and b[2] != a[2], b[0]-a[0])
         pg.evaluate(CLICK, D); pg.click('#attRow [data-att=ot]'); pg.click('#otFrontRow [data-h="2"]')
-        check('특근 날 잔업 2배', '휴일 8h 초과 2배' in pg.inner_text('#attMsg')); pg.click('#closeMemoBtn')
-        pick(O, '#attRow [data-att=full]'); check('휴무 날 연차 막음', '휴무라' in pg.inner_text('#attMsg')); pg.click('#closeMemoBtn')
+        check('특근 날 잔업 2배', '휴일 8h 초과 2배' in pg.inner_text('#attMsg')); pg.click('#closeMemoBtn'); pg.click('#memoAskDropBtn')
+        pick(O, '#attRow [data-att=full]'); check('휴무 날 연차 막음', '휴무라' in pg.inner_text('#attMsg')); pg.click('#closeMemoBtn'); pg.click('#memoAskDropBtn')
         # 예전 값·공휴일로 바뀐 날
         inf = lambda v, d: pg.evaluate("([v,d])=>{restDays={[d]:v};const r=(%s)(d);restDays={};return r}" % DAY, [v, d])
         check('평일의 예전 off·work 값은 무시', inf('off', S) == base and inf('work', S) == base)

@@ -27,7 +27,7 @@ try:
             n = f'{w}x{h}'
             day(); b = pg.evaluate(BOX); pg.screenshot(path=f'{OUT}close_{w}_new.png')
             check(n+' 새 날짜: 닫기·저장 크게, 삭제 없음', b['closeMemoBtn']['w'] >= 120 and b['closeMemoBtn']['h'] >= 56 and b['closeMemoBtn']['w'] == b['saveMemoBtn']['w'] and b['deleteMemoBtn']['w'] == 0 and b['saveMemoBtn']['b'] <= h, b['closeMemoBtn'])
-            tap('[data-att=ot]'); pg.fill('#memoInput', '시험'); tap('#closeMemoBtn')
+            tap('[data-att=ot]'); pg.fill('#memoInput', '시험'); tap('#closeMemoBtn'); tap('#memoAskDropBtn')
             check(n+' 닫기 = 저장 안 함', not pg.evaluate(ON) and not pg.evaluate("()=>localStorage.getItem('cosmo_unified_memo_v2_2026-12-22')"))
             day(); tap('[data-att=ot]'); tap('#otBackRow [data-h="4"]'); pg.fill('#memoInput', '대근 확인'); pg.focus('#memoInput')
             if kb:

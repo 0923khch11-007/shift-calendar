@@ -45,7 +45,7 @@ async def main():
         await pg.click('#attRow [data-att=half]'); await pg.click('#attRow [data-att=ot]'); print('   반차+잔업:', await pg.evaluate(MSG)); await pg.click('#saveMemoBtn')
         print('   칸:', await pg.evaluate(CELL,dAft)); print('   1월', await pg.evaluate(ST,[2027,0,'A']))
         # ⑤ 둘 다 휴무인 날
-        await pg.evaluate(CLICK,dOff); await pg.click('#attRow [data-att=ot]'); await pg.click('#saveMemoBtn'); print('⑤ 휴무날 저장 →', await pg.evaluate(MSG)); await pg.click('#closeMemoBtn')
+        await pg.evaluate(CLICK,dOff); await pg.click('#attRow [data-att=ot]'); await pg.click('#saveMemoBtn'); print('⑤ 휴무날 저장 →', await pg.evaluate(MSG)); await pg.click('#closeMemoBtn'); await pg.click('#memoAskDropBtn')
         # ⑥ 각주·카드
         await pg.evaluate(GO,[2027,0])
         print('⑥ 각주:', await pg.evaluate("()=>[...document.querySelectorAll('.summary-footnote')].map(e=>e.textContent).filter(t=>/⏱️|🌴/.test(t)).join(' / ')"))

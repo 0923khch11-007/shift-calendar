@@ -1663,6 +1663,8 @@
         .moved-content .moved-key { color: var(--tx-1b64da); }
         .moved-content .moved-sub { font-size: 13.5px; color: var(--tx-6b7684); margin-bottom: 18px; }
         .moved-ok { width: 100%; background: #3182f6; color: #fff; border: none; cursor: pointer; }
+        #memoAskModal { z-index: 1010; }
+        .memo-ask-sub { width: 100%; margin-top: 8px; }
         #settingsBtn.moved-point { background: var(--bg-e8f3ff); box-shadow: 0 0 0 2px #3182f6; }
 
         /* =========================================================
@@ -1930,10 +1932,10 @@
                 <h4>3. 날짜를 누르면</h4>
                 <ul>
                     <li><b>내 조</b>를 고르면 그날 내 근무가 크게 보여요. 맨 아래 <b>근무설정</b>에서 3조만·4조만과 조를 골라 두면 <b>고른 조의 근무만</b> 나오고, 동시 비교일 때는 3조·4조가 함께 나와요.</li>
-                    <li><b>이 날 근무</b>: 공휴일 특근 ↔ 휴무를 그날 하루만 바꿔요. 3조가 쉬는 토·일·공휴일에는 <b>⚡ 특근</b>을 누른 뒤 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있어요. <b>↺ 원래대로</b>로 되돌려요.</li>
-                    <li><b>평일도 바꿀 수 있어요</b>: 평일을 누르고 <b>⚡ 특근</b>이나 <b>🏖️ 휴무</b>를 고른 뒤, <b>3조·4조 모두 / 3조만 / 4조만</b> 중 적용할 곳을 골라 저장해요. 특근은 그날 근무하는 조가 1.5배로 집계되고, 휴무는 집계에서 빠져요.</li>
+                    <li><b>이 날 근무</b>: 공휴일 특근 ↔ 휴무를 그날 하루만 바꿔요. 3조가 쉬는 토·일·공휴일에는 <b>⚡ 특근</b>을 누른 뒤 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있어요. 3조만 보기에서 한 조를 골라 뒀으면 그 조에 바로 적용돼요. <b>↺ 원래대로</b>로 되돌려요.</li>
+                    <li><b>평일도 바꿀 수 있어요</b>: 평일을 누르고 <b>⚡ 특근</b>이나 <b>🏖️ 휴무</b>를 고른 뒤, <b>3조·4조 모두 / 3조만 / 4조만</b> 중 적용할 곳을 골라 저장해요. 3조만·4조만 보기에서는 보고 있는 근무제에만 적용돼요. 특근은 그날 근무하는 조가 1.5배로 집계되고, 휴무는 집계에서 빠져요.</li>
                     <li><b>근태</b>: 🌴 연차(1일)·🌗 반차(0.5일)·⏱️ 잔업을 내 조 기준으로 넣어요. 다시 누르면 해제돼요. 잔업은 <b>앞잔업</b>(근무 시작 전)·<b>뒷잔업</b>(근무 끝난 뒤) 줄에서 시간을 고르면 실제 시각과 낮·밤이 자동으로 계산돼요. 월간 집계에 한 해 연차 일수를 넣으면 <b>남은 연차</b>가 보여요.</li>
-                    <li><b>메모</b>: 📝 일반·⚡ 특근·대근 중 고르고 글을 적어요.</li>
+                    <li><b>메모</b>: 📝 일반·⚡ 특근·대근 중 고르고 글을 적어요. 저장하지 않고 닫으면 저장할지 먼저 물어봐요.</li>
                 </ul>
             </section>
             <section>
@@ -2145,6 +2147,17 @@
             <button class="btn-modal btn-close" id="closeMemoBtn">닫기</button>
             <button class="btn-modal btn-save" id="saveMemoBtn">저장</button>
         </div>
+    </div>
+</div>
+
+<!-- 저장하지 않고 닫을 때 확인 -->
+<div class="modal-overlay" id="memoAskModal">
+    <div class="modal-content moved-content" role="dialog" aria-labelledby="memoAskTitle">
+        <h3 class="moved-title" id="memoAskTitle">저장하지 않은 내용이 있어요</h3>
+        <p>저장할까요?</p>
+        <button type="button" class="btn-modal btn-close-foot moved-ok" id="memoAskSaveBtn">저장</button>
+        <button type="button" class="btn-modal btn-close btn-close-foot memo-ask-sub" id="memoAskBackBtn">계속 쓰기</button>
+        <button type="button" class="btn-modal btn-close btn-close-foot memo-ask-sub" id="memoAskDropBtn">저장하지 않고 닫기</button>
     </div>
 </div>
 
@@ -3241,7 +3254,8 @@
     }
 
     // prefix('2027-02-' 또는 '2027-')로 시작하는 날 중 실제 근무 칸에 반영된 연차·반차 수
-    function countLeaveDays(prefix) {
+    //  team을 주면 그 조로 저장한 것만
+    function countLeaveDays(prefix, team) {
         const out = { full: 0, half: 0, teams: [] };
         try {
             const head = 'cosmo_unified_memo_v2_';
@@ -3249,7 +3263,7 @@
                 const key = localStorage.key(i);
                 if (!key || !key.startsWith(head + prefix)) continue;
                 const lv = getDayAllInfo(parseDateStr(key.slice(head.length))).leave;
-                if (!lv) continue;
+                if (!lv || (team && lv.team !== team)) continue;
                 out[lv.kind] += 1;
                 if (!out.teams.includes(lv.team)) out.teams.push(lv.team);
             }
@@ -3267,30 +3281,36 @@
         document.getElementById('leaveTotalLabel').textContent = `${year}년 연차:`;
         if (document.activeElement !== input) input.value = (lt && lt.from === year) ? fmtDays(lt.days) : '';
         input.placeholder = (lt && lt.from !== year) ? `${fmtDays(lt.days)}` : '예: 15';
-        const lv = countLeaveDays(`${year}-`);
+        // 내 조(한 조 보기 → 내 조 강조)로 저장한 연차만. 내 조를 안 골랐으면 모두
+        const myTeam = viewMyTeam();
+        const lv = countLeaveDays(`${year}-`, myTeam);
         const used = lv.full + lv.half * 0.5;
+        const all = countLeaveDays(`${year}-`);
+        const others = all.full + all.half * 0.5 - used;
+        const teamTxt = myTeam ? ` · ${myTeam}조` : '';
+        const othersTxt = others > 0 ? `<div class="leave-card-sub tip">다른 조로 저장한 연차 ${fmtDays(others)}일은 뺐어요.</div>` : '';
         const usedDetail = [lv.full ? `연차 ${lv.full}일` : '', lv.half ? `반차 ${lv.half}회` : ''].filter(Boolean).join(' · ') || '아직 없음';
         let html;
         if (!lt) {
-            html = `<div class="leave-card"><div class="leave-card-top"><span class="leave-card-title">🌴 ${year}년 연차</span><span class="leave-card-remain">사용 ${fmtDays(used)}<small>일</small></span></div>
+            html = `<div class="leave-card"><div class="leave-card-top"><span class="leave-card-title">🌴 ${year}년 연차${teamTxt}</span><span class="leave-card-remain">사용 ${fmtDays(used)}<small>일</small></span></div>
                 <div class="leave-card-sub">쓴 날: ${usedDetail}</div>
-                <div class="leave-card-sub tip">위 「${year}년 연차」 칸에 한 해 연차 일수를 넣으면 남은 날이 계산돼요.</div></div>`;
+                <div class="leave-card-sub tip">위 「${year}년 연차」 칸에 한 해 연차 일수를 넣으면 남은 날이 계산돼요.</div>${othersTxt}</div>`;
         } else {
             const remain = lt.days - used;
             const pct = lt.days > 0 ? Math.min(100, used / lt.days * 100) : (used > 0 ? 100 : 0);
-            html = `<div class="leave-card"><div class="leave-card-top"><span class="leave-card-title">🌴 ${year}년 연차 · 총 ${fmtDays(lt.days)}일</span><span class="leave-card-remain${remain < 0 ? ' minus' : ''}">남은 ${fmtDays(remain)}<small>일</small></span></div>
+            html = `<div class="leave-card"><div class="leave-card-top"><span class="leave-card-title">🌴 ${year}년 연차${teamTxt} · 총 ${fmtDays(lt.days)}일</span><span class="leave-card-remain${remain < 0 ? ' minus' : ''}">남은 ${fmtDays(remain)}<small>일</small></span></div>
                 <div class="leave-bar${remain < 0 ? ' over' : ''}"><span style="width:${pct}%"></span></div>
                 <div class="leave-card-sub">사용 ${fmtDays(used)}일 (${usedDetail})${remain < 0 ? ` · <b style="color:var(--tx-dc2626)">${fmtDays(-remain)}일 초과</b>` : ''}</div>
                 ${remain > 0 ? (hourlyWage > 0
                     ? `<div class="leave-card-pay">💰 남은 연차 환산 <b>${formatKRW(remain * LEAVE_PAY_HOURS * hourlyWage)}</b><span>${fmtDays(remain)}일 × ${LEAVE_PAY_HOURS}시간(8h × 1.5배) × 시급 ${hourlyWage.toLocaleString('ko-KR')}원</span></div>`
                     : `<div class="leave-card-sub tip">위 「통상시급」을 넣으면 남은 연차가 금액(1일 = 8시간 × 1.5배 = 12시간)으로 보여요.</div>`) : ''}
-                ${lt.from !== year ? `<div class="leave-card-sub tip">${lt.from}년에 넣은 ${fmtDays(lt.days)}일을 그대로 쓰는 중이에요. 올해 일수가 다르면 위 칸에 넣어 주세요.</div>` : ''}</div>`;
+                ${lt.from !== year ? `<div class="leave-card-sub tip">${lt.from}년에 넣은 ${fmtDays(lt.days)}일을 그대로 쓰는 중이에요. 올해 일수가 다르면 위 칸에 넣어 주세요.</div>` : ''}${othersTxt}</div>`;
         }
         document.getElementById('summaryBody').insertAdjacentHTML('afterbegin', html);
     }
 
     // prefix로 시작하는 날 중 실제 반영된 잔업 (내 조 기준, 3조·4조 중 근무한 쪽)
-    function countOvertime(prefix) {
+    function countOvertime(prefix, team) {
         const out = { count: 0, hours: 0, teams: [] };
         try {
             const head = 'cosmo_unified_memo_v2_';
@@ -3298,7 +3318,7 @@
                 const key = localStorage.key(i);
                 if (!key || !key.startsWith(head + prefix)) continue;
                 const ov = getDayAllInfo(parseDateStr(key.slice(head.length))).overtime;
-                if (!ov) continue;
+                if (!ov || (team && ov.team !== team)) continue;
                 out.count += 1;
                 out.hours += ov.h;
                 if (!out.teams.includes(ov.team)) out.teams.push(ov.team);
@@ -3375,7 +3395,8 @@
         const pinGroup = document.getElementById('pinTeamGroup');
         pinGroup.classList.toggle('hidden', currentTeam !== 'ALL');
         document.querySelectorAll('.pin-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-pin') === pinnedTeam);
+            btn.classList.toggle('active', btn.getAttribute('data-pin') === activePin());
+            if (btn.getAttribute('data-pin') === 'D') btn.classList.toggle('hidden', viewMode === '3SHIFT');
         });
 
         renderSummary(year, month);
@@ -3386,18 +3407,19 @@
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
                 `<div class="summary-footnote" style="color:var(--tx-0f766e);">🏖️ 특근 → 휴무로 바꾼 날 ${restInMonth}일 반영 (날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
         }
-        const leaveInMonth = countLeaveDays(`${year}-${String(month + 1).padStart(2, '0')}-`);
+        const oneTeam = currentTeam !== 'ALL' ? currentTeam : '';   // 한 조 집계면 그 조 기록만 안내
+        const leaveInMonth = countLeaveDays(`${year}-${String(month + 1).padStart(2, '0')}-`, oneTeam);
         if (leaveInMonth.full + leaveInMonth.half > 0) {
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
                 `<div class="summary-footnote" style="color:var(--tx-b91c1c);">🌴 ${leaveInMonth.teams.map(t => t + '조').join('·')} ${[leaveInMonth.full ? `연차 ${leaveInMonth.full}일` : '', leaveInMonth.half ? `반차 ${leaveInMonth.half}회` : ''].filter(Boolean).join(' · ')} 반영 (그날 근무를 출근·근무 횟수·수당 집계에서 뺌, 반차는 0.5)</div>`);
         }
-        const otxInMonth = countOvertime(`${year}-${String(month + 1).padStart(2, '0')}-`);
+        const otxInMonth = countOvertime(`${year}-${String(month + 1).padStart(2, '0')}-`, oneTeam);
         if (otxInMonth.count > 0) {
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
                 `<div class="summary-footnote" style="color:var(--tx-c2410c);">⏱️ ${otxInMonth.teams.map(t => t + '조').join('·')} 잔업 ${otxInMonth.count}회 · ${formatHours(otxInMonth.hours)}시간 반영 (실근로에 더하고, 수당은 연장 1.5배 · 휴일 8시간 초과 2배 · 22~06시 +0.5배로 산정 — 근로기준법 제56조)</div>`);
         }
         const workInMonth = countWorkDays(`${year}-${String(month + 1).padStart(2, '0')}-`);
-        if (workInMonth > 0) {
+        if (workInMonth > 0 && viewMode !== '4SHIFT') {
             document.getElementById('summaryBody').insertAdjacentHTML('beforeend',
                 `<div class="summary-footnote" style="color:var(--tx-b91c1c);">⚡ 휴무 → 특근으로 바꾼 날 ${workInMonth}일 반영 (3조 3교대 · 날짜를 눌러 다시 바꿀 수 있습니다)</div>`);
         }
@@ -3454,9 +3476,21 @@
         return shiftData.isOvertime ? `${base}(특)` : base;
     }
 
+    // 지금 보기에서 쓸 내 조 강조 (3조만 보기에는 D조가 없으므로 해제로 봄, 저장 값은 그대로)
+    function activePin() {
+        return (viewMode === '3SHIFT' && pinnedTeam === 'D') ? 'NONE' : pinnedTeam;
+    }
+
+    // 지금 보기의 내 조: 조별선택에서 고른 조 → 내 조 강조 (없으면 '')
+    function viewMyTeam() {
+        if (currentTeam !== 'ALL') return currentTeam;
+        return activePin() === 'NONE' ? '' : activePin();
+    }
+
     function renderBadgeHtml(sysPrefixHtml, team, teamLabel, shiftData) {
-        const isPinned = (currentTeam === 'ALL' && pinnedTeam !== 'NONE' && pinnedTeam === team);
-        const isDimmed = (currentTeam === 'ALL' && pinnedTeam !== 'NONE' && pinnedTeam !== team);
+        const pin = currentTeam === 'ALL' ? activePin() : 'NONE';
+        const isPinned = (pin === team);
+        const isDimmed = (pin !== 'NONE' && pin !== team);
         const extraClass = isPinned ? ' pinned-team' : (isDimmed ? ' dimmed-team' : '');
         const text = getShiftText(shiftData);
 
@@ -3487,6 +3521,11 @@
         return `<div class="mini-badge ${shiftData.type}${extraClass}"><span>${team}</span><span>${text}</span></div>`;
     }
 
+    // 메모 글의 <, &, 따옴표도 적은 그대로 보이게 함
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    }
+
     function createDayCell(date, isOtherMonth, todayStr) {
         const { dayOfWeek, dateStr, holidayName, daySet, isRest, isWork, workTeams, leave, overtime, s3, s4 } = getDayAllInfo(date);
         const isToday = (dateStr === todayStr);
@@ -3505,7 +3544,7 @@
             dateHtml += `<span class="holiday-name ${isDayWork ? 'work' : 'rest'}" title="평일 → ${isDayWork ? '특근' : '휴무'} 지정 (${daySet.scope ? daySet.scope + '조 3교대만' : '3조·4조 모두'})">${isDayWork ? '⚡ 특근' : '🏖️ 휴무'}${scopeTxt}</span>`;
         } else if (isRest) {
             dateHtml += `<span class="holiday-name rest" title="특근 → 휴무 지정">🏖️ ${holidayName || '휴무지정'}</span>`;
-        } else if (isWork) {
+        } else if (isWork && viewMode !== '4SHIFT') {   // 3조 특근 지정은 4조만 보기에서 표시하지 않음
             const teamTxt = workTeams.length < TEAMS_3.length ? ` ${workTeams.join('·')}` : '';
             dateHtml += `<span class="holiday-name work" title="휴무 → 특근 지정 (3조 3교대 ${workTeams.join('·')}조)">⚡ ${holidayName || '특근'}${teamTxt}</span>`;
         } else if (holidayName) {
@@ -3571,7 +3610,7 @@
         }
         if (rec && rec.text) {
             const catInfo = MEMO_CATS[rec.cat] || MEMO_CATS.general;
-            memoHtml += `<div class="memo-badge cat-${rec.cat}" title="[${catInfo.label}] ${rec.text}">${catInfo.icon} ${rec.text}</div>`;
+            memoHtml += `<div class="memo-badge cat-${rec.cat}" title="[${catInfo.label}] ${escapeHtml(rec.text)}">${catInfo.icon} ${escapeHtml(rec.text)}</div>`;
         }
 
         cell.innerHTML = dateHtml + shiftHtml + memoHtml;
@@ -3583,7 +3622,7 @@
         return cell;
     }
 
-    // 오늘 근무 카드 (두 줄): 오늘 3조·4조 근무 (근무형태 근무설정과 무관하게 항상 둘 다, 내 조는 노란 테두리). 날짜는 "오늘로 이동" 버튼 모양
+    // 오늘 근무 카드 (두 줄): 오늘 3조·4조 근무 (근무형태 근무설정과 무관하게 항상 둘 다). 노란 테두리 = 조별선택에서 고른 조, 전체 조면 내 조 강조 (3조만·4조만이면 그 줄에만). 날짜는 "오늘로 이동" 버튼 모양
     function renderHero() {
         const el = document.getElementById('heroCard');
         if (!el) return;
@@ -3591,19 +3630,20 @@
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const info = getDayAllInfo(today);
         const wd = ['일','월','화','수','목','금','토'][today.getDay()];
-        const chip = (team, sh) => {
+        const my = viewMyTeam();
+        const chip = (team, sh, mark) => {
             let cls = sh.isOff ? 'off' : sh.type;
             let label = sh.label;
             if (sh.leave === 'full') { cls = 'leave'; label = '연차'; }
             else if (sh.leave === 'half') { label += '·반차'; }
             if (sh.isOvertime && !sh.isOff && sh.leave !== 'full') { cls += ' ot'; label += '(특)'; }
-            if (pinnedTeam === team) cls += ' mine';
+            if (mark && my === team) cls += ' mine';
             return `<span class="hero-chip ${cls}"><b>${team}</b>${label}</span>`;
         };
-        const line = (name, teams, map) => `<div class="hero-line"><span class="hero-sys">${name}</span>${teams.map(t => chip(t, map[t])).join('')}</div>`;
+        const line = (name, teams, map, mark) => `<div class="hero-line"><span class="hero-sys">${name}</span>${teams.map(t => chip(t, map[t], mark)).join('')}</div>`;
         let html = `<div class="hero-top"><span class="hero-title">오늘 근무</span><span class="hero-right">${info.holidayName ? '<span class="hero-hol">' + info.holidayName + '</span>' : ''}<span class="hero-date"><small>TODAY</small>${today.getMonth() + 1}/${today.getDate()}(${wd})</span></span></div>`;
-        html += line('3조', TEAMS_3, info.s3.shifts);   // 근무설정과 상관없이 3조·4조 모두 표시
-        html += line('4조', TEAMS_4, info.s4.shifts);
+        html += line('3조', TEAMS_3, info.s3.shifts, viewMode !== '4SHIFT');   // 근무설정과 상관없이 3조·4조 모두 표시
+        html += line('4조', TEAMS_4, info.s4.shifts, viewMode !== '3SHIFT');
         el.innerHTML = html;
     }
 
@@ -3831,8 +3871,9 @@
             if (modalLeave && mine.some(m => !m.sh.isOff)) {
                 const yr = modalDateObj.getFullYear();
                 const lt = getLeaveTotal(yr);
-                const lvAll = countLeaveDays(`${yr}-`);
-                const cur = getDayAllInfo(modalDateObj).leave;
+                const lvAll = countLeaveDays(`${yr}-`, modalTeam);   // 고른 조로 저장한 연차만
+                const saved = getDayAllInfo(modalDateObj).leave;
+                const cur = saved && saved.team === modalTeam ? saved : null;
                 let used = lvAll.full + lvAll.half * 0.5 - (cur ? (cur.kind === 'full' ? 1 : 0.5) : 0);
                 used += modalLeave === 'full' ? 1 : 0.5;
                 parts.push(lt
@@ -3882,14 +3923,27 @@
         }).join(' · ');
     }
 
+    // 근무설정에서 고른 근무제('3'·'4', 동시 비교는 '')와 3조 한 조('A'~'C', 아니면 '')
+    const viewScope = () => ({ '3SHIFT': '3', '4SHIFT': '4' })[viewMode] || '';
+    const viewTeam3 = () => (viewMode === '3SHIFT' && TEAMS_3.includes(currentTeam)) ? currentTeam : '';
+    // 적용할 근무제·특근 조는 근무설정대로 자동 적용. 다르게 저장된 날만 버튼을 보여줘 기록이 몰래 바뀌지 않게 함
+    function needScopeRow() {
+        const saved = parseDayChoice(modalRestInitial);
+        return !viewScope() || Boolean(saved && saved.scope !== viewScope());
+    }
+    function needWorkTeamRow() {
+        return !viewTeam3() || parseWorkTeams(modalRestInitial).some(t => t !== viewTeam3());
+    }
+
     function renderModalPreview() {
         const { s3, s4, canWork3, isPlainDay, daySet } = getDayAllInfo(modalDateObj, modalRestChoice);
         const off3 = TEAMS_3.every(t => s3.shifts[t].isOff);   // 버튼 표시는 3조 3교대 기준 (4조는 미리보기로 확인)
         // 3조가 쉬는 날: 특근할 조를 조별로 선택
         //  '⚡ 특근'을 누르면 조 선택 줄이 나오고, 기본으로 고른 조 없이 시작 (직접 골라야 반영)
-        const workMode = canWork3 && String(modalRestChoice).startsWith('work');
+        const only4 = viewMode === '4SHIFT';   // 4조만 보기: 3조 특근 조 선택은 보여주지 않음
+        const workMode = !only4 && canWork3 && String(modalRestChoice).startsWith('work');
         const teamRow = document.getElementById('workTeamRow');
-        teamRow.classList.toggle('hidden', !workMode);
+        teamRow.classList.toggle('hidden', !workMode || !needWorkTeamRow());
         const picked = parseWorkTeams(modalRestChoice);
         document.getElementById('workTeamHint').classList.toggle('hidden', !(workMode && picked.length === 0));
         teamRow.querySelectorAll('.work-team-chip').forEach(c => {
@@ -3899,12 +3953,13 @@
             (viewMode !== '4SHIFT' ? `<div><strong>전체 · 3조</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>` : '') +
             (viewMode !== '3SHIFT' ? `<div><strong>전체 · 4조</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>` : '');
         // 날짜별 지정이 있거나 바꾸는 중일 때만 '원래대로' 버튼 표시
-        const showReset = modalRestInitial !== '' || modalRestChoice !== '';
+        const showReset = only4 && !isPlainDay ? modalRestChoice === 'off' || modalRestInitial === 'off'
+            : modalRestInitial !== '' || modalRestChoice !== '';
         document.getElementById('restResetChip').classList.toggle('hidden', !showReset);
         // 평일: 평일 근무·특근·휴무 + 적용할 근무제(3조·4조 모두 / 3조만 / 4조만)
         restSetting.classList.toggle('plain', isPlainDay);
         document.getElementById('restNormalChip').classList.toggle('hidden', !isPlainDay);
-        document.getElementById('dayScopeRow').classList.toggle('hidden', !daySet);
+        document.getElementById('dayScopeRow').classList.toggle('hidden', !daySet || !needScopeRow());
         document.querySelectorAll('#dayScopeRow .scope-chip').forEach(c => {
             c.classList.toggle('active', Boolean(daySet) && c.getAttribute('data-scope') === daySet.scope);
         });
@@ -3912,6 +3967,7 @@
             const key = chip.getAttribute('data-rest');
             let on;
             if (isPlainDay) on = (key === (daySet ? daySet.kind : 'normal'));
+            else if (only4) on = key !== 'reset' && (key === 'off') === (modalRestChoice === 'off');   // 공휴일: 4조 근무 조는 특근이 기본
             else if (key === 'reset') on = (modalRestChoice === '');
             else if (showReset && modalRestChoice === '') on = false;
             else if (workMode) on = (key === 'work');
@@ -3927,14 +3983,19 @@
             const prev = modalRestChoice;
             if (getDayAllInfo(modalDateObj, '').isPlainDay) {
                 const set = parseDayChoice(prev);
-                modalRestChoice = (key === 'work' || key === 'off') ? makeDayChoice(key, set ? set.scope : '') : '';   // 고른 근무제는 유지
+                modalRestChoice = (key === 'work' || key === 'off') ? makeDayChoice(key, set ? set.scope : viewScope()) : '';   // 고른 근무제는 유지
+                renderModalPreview();
+                return;
+            }
+            if (viewMode === '4SHIFT' && key === 'work') {   // 4조는 공휴일 특근이 기본값 (저장된 3조 특근 지정은 유지)
+                modalRestChoice = String(modalRestInitial).startsWith('work') ? modalRestInitial : '';
                 renderModalPreview();
                 return;
             }
             modalRestChoice = (key === 'reset') ? '' : key;   // 'work'(3조 전체) / 'off' / '' (원래대로)
             // 3조가 쉬는 날의 '⚡ 특근': 조를 미리 고르지 않음 ('work:' = 특근할 조 고르는 중)
             if (key === 'work' && getDayAllInfo(modalDateObj, '').canWork3) {
-                modalRestChoice = String(prev).startsWith('work') ? prev : 'work:';   // 이미 고른 조는 유지
+                modalRestChoice = String(prev).startsWith('work') ? prev : 'work:' + viewTeam3();   // 이미 고른 조는 유지, 3조만 + 한 조면 그 조
             }
             renderModalPreview();
         });
@@ -3977,11 +4038,13 @@
         const { holidayName, canRest, isPlainDay, daySet, isRest } = getDayAllInfo(dateObj);
         const dowText = ['일', '월', '화', '수', '목', '금', '토'][dateObj.getDay()];
         modalDateTitle.textContent = `${dateStr} (${dowText})`;
+        // 4조만 보기의 토·일(공휴일 아님)은 지정할 것이 없어 숨김 (특근 지정은 3조에만 적용됨)
+        const showRest = isPlainDay || (canRest && (viewMode !== '4SHIFT' || Boolean(holidayName)));
         document.getElementById('modalDateSub').innerHTML =
-            `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${canRest || isPlainDay ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
+            `${holidayName ? `<span class="holi">${holidayName}</span>` : ''}<span>${showRest ? '근무 · 근태 · 메모' : '근태 · 메모'}</span>`;
 
         // 특근이 있는 날, 3조가 쉬는 토·일·공휴일, 일반 평일에 선택 표시
-        restSetting.classList.toggle('hidden', !canRest && !isPlainDay);
+        restSetting.classList.toggle('hidden', !showRest);
         const savedChoice = restDays[dateStr];
         if (isPlainDay) modalRestInitial = daySet ? savedChoice : '';
         else modalRestInitial = isRest ? 'off' : makeWorkChoice(parseWorkTeams(savedChoice));
@@ -4007,6 +4070,7 @@
         deleteBtn.classList.toggle('is-hidden', !canDelete);
         deleteBtn.parentElement.classList.toggle('has-delete', canDelete);
         renderModalPreview();   // 내 조 근무·근태 설명까지 갱신
+        modalOpened = memoDraft();
 
         modal.classList.add('active');
         modal.querySelector('.memo-body').scrollTop = 0;
@@ -4014,6 +4078,29 @@
         const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         if (!isTouch) memoInput.focus();
     }
+
+    // 저장하면 남을 내용 (창을 열 때와 다르면 저장하지 않은 내용이 있는 것)
+    let modalOpened = '';
+    function memoDraft() {
+        const text = memoInput.value.trim();
+        const hasAtt = Boolean(modalLeave || modalOt);
+        return JSON.stringify([
+            modalRestChoice === 'work:' ? '' : modalRestChoice, text, modalLeave, modalOt, modalOt ? getModalOt() : null,
+            hasAtt ? modalTeam : '', (text || hasAtt) ? selectedMemoCat : ''
+        ]);
+    }
+    const memoAskModal = document.getElementById('memoAskModal');
+    // 닫기·✕·창 바깥·뒤로가기: 저장하지 않은 내용이 있으면 먼저 물어봄
+    function requestCloseMemo() {
+        if (memoDraft() === modalOpened) { closeMemoModal(); return; }
+        memoInput.blur();
+        memoAskModal.classList.add('active');
+    }
+    const closeMemoAsk = () => memoAskModal.classList.remove('active');
+    document.getElementById('memoAskBackBtn').addEventListener('click', closeMemoAsk);
+    document.getElementById('memoAskDropBtn').addEventListener('click', () => { closeMemoAsk(); closeMemoModal(); });
+    document.getElementById('memoAskSaveBtn').addEventListener('click', () => { closeMemoAsk(); document.getElementById('saveMemoBtn').click(); });
+    memoAskModal.addEventListener('click', (e) => { if (e.target === memoAskModal) closeMemoAsk(); });
 
     function closeMemoModal() {
         modal.classList.remove('active');
@@ -4079,10 +4166,10 @@
         renderCalendar();
     });
 
-    document.getElementById('closeMemoBtn').addEventListener('click', closeMemoModal);
-    document.getElementById('memoXBtn').addEventListener('click', closeMemoModal);
+    document.getElementById('closeMemoBtn').addEventListener('click', requestCloseMemo);
+    document.getElementById('memoXBtn').addEventListener('click', requestCloseMemo);
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeMemoModal();
+        if (e.target === modal) requestCloseMemo();
     });
 
     // =========================================================
@@ -4557,6 +4644,40 @@
         lastActiveAt = Date.now();
         if (away >= REFRESH_MS) autoRefresh(false);
     });
+
+    // =========================================================
+    // 폰 뒤로가기: 창이 열려 있으면 앱에서 나가지 않고 맨 위 창만 닫음
+    //  - 창이 처음 열릴 때 방문 기록을 하나 넣고, 버튼으로 닫으면 그 기록을 도로 뺌
+    // =========================================================
+    (function () {
+        const CLOSE_BTN = { memoAskModal: 'memoAskBackBtn', memoModal: 'closeMemoBtn', summaryModal: 'closeSummaryBtn', annualModal: 'closeAnnualBtn',
+            helpModal: 'closeHelpBtn', settingsModal: 'closeSettingsBtn', a2hsModal: 'closeA2hsBtn', movedModal: 'closeMovedBtn' };
+        const topModal = () => Object.keys(CLOSE_BTN).find(id => document.getElementById(id).classList.contains('active'));
+        let added = false;     // 창용 방문 기록이 들어 있는지
+        let removing = false;  // 버튼으로 닫아 기록을 빼는 중인지
+        function sync() {
+            if (removing) return;
+            const open = Boolean(topModal());
+            if (open && !added) {
+                try { history.pushState({ shiftModal: true }, ''); added = true; } catch (e) {}
+            } else if (!open && added) {
+                added = false;
+                removing = true;
+                history.back();
+            }
+        }
+        window.addEventListener('popstate', () => {
+            if (removing) { removing = false; sync(); return; }
+            if (!added) return;
+            added = false;
+            const id = topModal();
+            if (id) document.getElementById(CLOSE_BTN[id]).click();
+            sync();   // 아직 열린 창이 있으면(저장 확인 등) 기록을 다시 넣음
+        });
+        const watcher = new MutationObserver(sync);
+        document.querySelectorAll('.modal-overlay').forEach(el => watcher.observe(el, { attributes: true, attributeFilter: ['class'] }));
+        sync();
+    })();
 
     // 창을 열 때마다 항상 오늘 보기
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
