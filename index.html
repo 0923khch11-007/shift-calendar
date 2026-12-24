@@ -994,6 +994,11 @@
         .my-shift-pill.off { background: var(--off-bg); color: var(--off-text); border-color: var(--off-border); }
         .my-shift-pill.ot { background: var(--ot-bg); color: var(--ot-text); border-color: var(--ot-border); }
         .my-shift-pill small { font-size: 11px; font-weight: 800; opacity: 0.85; margin-left: 3px; }
+        /* 근무설정에서 한 조만 골랐을 때: 조 이름을 크게, 근무는 오른쪽 (좁으면 아랫줄) */
+        .my-shift-card.one .my-shift-lines { margin-top: 0; }
+        .my-shift-card.one .my-shift-line { flex-wrap: wrap; }
+        .my-shift-card.one .sys { font-size: 17px; font-weight: 900; color: var(--tx-334155); }
+        .my-shift-card.one .my-shift-pill { margin-left: auto; }
         .my-shift-empty { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--tx-64748b); }
 
         .modal-schedule-preview.compact { font-size: 11.5px; padding: 7px 10px; margin-bottom: 12px; color: var(--tx-64748b); }
@@ -1926,7 +1931,7 @@
             <section>
                 <h4>3. 날짜를 누르면</h4>
                 <ul>
-                    <li><b>내 조</b>를 고르면 그날 내 근무가 크게 보여요.</li>
+                    <li><b>내 조</b>를 고르면 그날 내 근무가 크게 보여요. 맨 아래 <b>근무설정</b>에서 3조만·4조만과 조를 골라 두면 <b>고른 조의 근무만</b> 나오고, 동시 비교일 때는 3조·4조가 함께 나와요.</li>
                     <li><b>이 날 근무</b>: 공휴일 특근 ↔ 휴무를 그날 하루만 바꿔요. 3조가 쉬는 토·일·공휴일에는 <b>⚡ 특근</b>을 누른 뒤 특근할 조(A·B·C)를 골라 긴급 특근을 넣을 수 있어요. <b>↺ 원래대로</b>로 되돌려요.</li>
                     <li><b>평일도 바꿀 수 있어요</b>: 평일을 누르고 <b>⚡ 특근</b>이나 <b>🏖️ 휴무</b>를 고른 뒤, <b>3조·4조 모두 / 3조만 / 4조만</b> 중 적용할 곳을 골라 저장해요. 특근은 그날 근무하는 조가 1.5배로 집계되고, 휴무는 집계에서 빠져요.</li>
                     <li><b>근태</b>: 🌴 연차(1일)·🌗 반차(0.5일)·⏱️ 잔업을 내 조 기준으로 넣어요. 다시 누르면 해제돼요. 잔업은 <b>앞잔업</b>(근무 시작 전)·<b>뒷잔업</b>(근무 끝난 뒤) 줄에서 시간을 고르면 실제 시각과 낮·밤이 자동으로 계산돼요. 월간 집계에 한 해 연차 일수를 넣으면 <b>남은 연차</b>가 보여요.</li>
@@ -2061,7 +2066,7 @@
         </div>
         <div class="memo-body">
             <!-- 내 조 그날 근무 -->
-            <div class="my-shift-card">
+            <div class="my-shift-card" id="myShiftCard">
                 <div class="my-team-row" id="myTeamRow">
                     <span class="sec-label" style="margin:0;">내 조</span>
                     <button type="button" class="team-chip" data-team="A">A조</button>
@@ -3710,6 +3715,7 @@
     // 근태(연차·반차·잔업) · 내 조 · 메모 종류
     // ---------------------------------------------------------
     let modalTeam = '';          // 적용할 내 조
+    let modalRecTeam = '';       // 이미 저장된 연차·잔업의 조 (없으면 '')
     let modalLeave = '';         // '' / 'full'(연차) / 'half'(반차)
     let modalOt = false;         // 잔업 여부
     let modalOtF = 0;            // 앞잔업 시간 (0 = 없음)
@@ -3735,13 +3741,29 @@
     });
 
     // 선택한 내 조의 그날 근무 (저장된 연차·잔업은 빼고, 특근↔휴무 선택은 반영)
-    function getMyBaseShifts() {
+    //  - 근무설정이 3조만·4조만이면 그 근무제만 (allSystems = true면 둘 다)
+    function getMyBaseShifts(allSystems) {
         if (!modalTeam || !modalDateObj) return [];
         const { s3, s4 } = getDayAllInfo(modalDateObj, modalRestChoice, true);
         const list = [];
         if (TEAMS_3.includes(modalTeam)) list.push({ sys: '3조 3교대', short: '3조', sh: s3.shifts[modalTeam] });
         list.push({ sys: '4조 3교대', short: '4조', sh: s4.shifts[modalTeam] });
-        return list;
+        if (allSystems || viewMode === 'BOTH') return list;
+        const only = list.filter(m => m.short === (viewMode === '3SHIFT' ? '3조' : '4조'));
+        return only.length ? only : list;   // 3조만 보기에서 예전 D조 기록을 연 경우는 4조 근무를 보여줌
+    }
+
+    // 날짜 창 윗부분을 근무설정에 맞춤: 동시 비교 = 모두 / 한 근무제 + 전체 조 = 그 근무제의 조만 / 한 근무제 + 한 조 = 그 조만
+    function isOneTeamView() {
+        // 다른 조로 저장된 연차·잔업이 있는 날은 기록의 조가 몰래 바뀌지 않게 조 버튼을 보여줌
+        return viewMode !== 'BOTH' && currentTeam !== 'ALL' && (!modalRecTeam || modalRecTeam === currentTeam);
+    }
+    function updateMyShiftLayout() {
+        const one = isOneTeamView();
+        document.getElementById('myShiftCard').classList.toggle('one', one);
+        document.getElementById('myTeamRow').classList.toggle('hidden', one);
+        document.querySelector('#myTeamRow [data-team="D"]').classList.toggle('hidden', viewMode === '3SHIFT' && modalRecTeam !== 'D');
+        modalSchedulePreview.classList.toggle('hidden', viewMode !== 'BOTH' && currentTeam !== 'ALL');
     }
 
     function updateAttUI(errorText) {
@@ -3780,8 +3802,11 @@
                 let txt = sh.isOff ? '휴무' : `${sh.label} ${SHIFT_TIME[sh.type] || ''}${sh.isOvertime ? '<small>특근</small>' : ''}`;
                 if (!sh.isOff && modalLeave) { cls = 'off'; txt = `${sh.label} → ${LEAVE_LABEL[modalLeave]}`; }
                 if (!sh.isOff && modalOt && modalOtRec && modalLeave !== 'full') txt += `<small>+${modalOtF && modalOtB ? `잔업 ${modalOtRec.h}h` : overtimeName(modalOtRec)}</small>`;
-                return `<div class="my-shift-line"><span class="sys">${sys}</span><span class="my-shift-pill ${cls}">${txt}</span></div>`;
+                return `<div class="my-shift-line"><span class="sys">${sys}${isOneTeamView() ? ` · ${modalTeam}조` : ''}</span><span class="my-shift-pill ${cls}">${txt}</span></div>`;
             }).join('');
+            if (viewMode !== 'BOTH' && currentTeam !== 'ALL' && !isOneTeamView()) {
+                lines.innerHTML += `<div class="my-shift-empty">${modalRecTeam}조로 저장한 연차·잔업이 있는 날이라 조 버튼을 보여드려요.</div>`;
+            }
         }
 
         // 설명·계산
@@ -3872,10 +3897,9 @@
         teamRow.querySelectorAll('.work-team-chip').forEach(c => {
             c.classList.toggle('active', picked.includes(c.getAttribute('data-wteam')));
         });
-        modalSchedulePreview.innerHTML = `
-            <div><strong>전체 · 3조</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>
-            <div><strong>전체 · 4조</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>
-        `;
+        modalSchedulePreview.innerHTML =
+            (viewMode !== '4SHIFT' ? `<div><strong>전체 · 3조</strong> ${formatTeamList(TEAMS_3, s3.shifts)}</div>` : '') +
+            (viewMode !== '3SHIFT' ? `<div><strong>전체 · 4조</strong> ${formatTeamList(TEAMS_4, s4.shifts)}</div>` : '');
         // 날짜별 지정이 있거나 바꾸는 중일 때만 '원래대로' 버튼 표시
         const showReset = modalRestInitial !== '' || modalRestChoice !== '';
         document.getElementById('restResetChip').classList.toggle('hidden', !showReset);
@@ -3968,6 +3992,9 @@
         // 저장된 근태·메모 불러오기
         const rec = getDayRecord(dateStr);
         modalTeam = (rec && rec.team) || defaultLeaveTeam();
+        modalRecTeam = (rec && (rec.leave || rec.ot)) ? modalTeam : '';
+        if (viewMode === '3SHIFT' && modalTeam === 'D' && !modalRecTeam) modalTeam = '';   // 3조에는 D조가 없음 (내 조 강조가 D인 경우)
+        updateMyShiftLayout();
         modalLeave = rec ? rec.leave : '';
         modalOt = Boolean(rec && rec.ot);
         const savedOt = rec && rec.ot;
@@ -4026,7 +4053,8 @@
         const text = memoInput.value.trim();
         if (modalLeave || modalOt) {
             if (!modalTeam) { updateAttUI('연차·반차·잔업을 넣을 내 조를 먼저 골라 주세요.'); return; }
-            if (!getMyBaseShifts().some(m => !m.sh.isOff)) {
+            // 이미 저장된 기록은 다른 근무제 쪽에만 반영된 날이어도 메모를 고쳐 저장할 수 있게 둘 다 확인
+            if (!getMyBaseShifts(modalRecTeam === modalTeam).some(m => !m.sh.isOff)) {
                 updateAttUI(`그날 ${modalTeam}조는 휴무라 연차·반차·잔업을 넣을 수 없어요. (휴일 근무는 위 '이 날 근무'에서 특근 조를 지정)`);
                 return;
             }

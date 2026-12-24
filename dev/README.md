@@ -15,6 +15,7 @@
 | `tests/t_otsplit.py` | 앞잔업·뒷잔업 시각·밤낮·수당, 앞+뒤 동시, 선택 없이 저장 막기, 예전 잔업 기록 합계 유지 |
 | `tests/t_sunwork.py` | 일요일 설날(2027-02-07) 3조 특근, 날짜별 특근↔휴무·원래대로 |
 | `tests/t_weekday.py` | 평일 특근·휴무 지정: 적용 근무제(모두·3조만·4조만), 월간·연간 집계, 원래대로, 공휴일 창은 그대로 |
+| `tests/t_dayteam.py` | 날짜 창 윗부분이 근무설정(동시 비교·3조만·4조만, 전체 조·한 조)에 맞게 나오는지, 다른 조로 저장된 연차·잔업 보존 (루트 앱판 기준) |
 | `tests/t_memoclose.py` | 날짜 창 아래 버튼(닫기·저장·삭제) 크기, 키보드가 올라왔을 때 버튼이 보이는지, 지정만 있는 날 삭제 숨김 (루트 앱판 기준) |
 | `tests/t_settings.py` | 첫 화면(제목·오늘 근무 고정, 오늘 칸 보임), 하단 바 근무설정 창, 위치 변경 안내 1회 (루트 앱판 기준) |
 | `tests/t_viewchip.py` | 년·월 옆 근무설정 표시 버튼: 글자·색, 누르면 근무설정 창, 폰 폭별 한 줄 유지 (루트 앱판 기준) |
@@ -38,6 +39,7 @@ python3 dev/tests/t_overtime.py
 python3 dev/tests/t_otsplit.py
 python3 dev/tests/t_sunwork.py
 python3 dev/tests/t_weekday.py
+python3 dev/tests/t_dayteam.py
 python3 dev/tests/t_settings.py
 python3 dev/tests/t_viewchip.py
 python3 dev/tests/t_memoclose.py
