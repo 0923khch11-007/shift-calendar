@@ -23,6 +23,7 @@
 | `tests/t_pay.py` | 월급 계산(세전만): 세전 합계, 공제·세후 표시 없음, 예전 입력값 호환, 저장, 좁은 폰 넘침 |
 | `tests/t_textsize.py` | 달력 칸 근무 글자 크기(폰), 글자 1.3배까지 칸 밖으로 넘치지 않는지, PC 크기 유지 (루트 앱판 기준) |
 | `tests/t_holidaycell.py` | 폰 공휴일·특근 칸이 평일 칸과 같은 크기인지, 이름·잔업·메모 순서, 글자 1.3배까지 넘침, PC 유지 (루트 앱판 기준) |
+| `tests/t_today.py` | 오늘 칸 금색 테두리(라이트·야간), 안쪽 폭이 옆 칸과 같은지, 글자 1.3배까지 꺾임, 설명서 색 안내 (루트 앱판 기준) |
 | `tests/t_screenmode.py` | 화면 모드(라이트·야간) 전환·저장, 예전 자동 값 처리, 강제 다크에서 색 유지, 야간 글자 명암비 (루트 앱판 기준) |
 
 ## 고치고 배포하는 순서
@@ -51,6 +52,7 @@ python3 dev/tests/t_screenmode.py
 python3 dev/tests/t_pay.py
 python3 dev/tests/t_textsize.py
 python3 dev/tests/t_holidaycell.py
+python3 dev/tests/t_today.py
 
 # 4) claude.ai 공유 링크(아티팩트)에도 dev/교대근무.html 을 index.html 로 게시
 #    slug dba7d437-5cc5-4c72-a72c-27c09d6578fa · 공개 상태(shared_live "public", artifact_title "교대근무")

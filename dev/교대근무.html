@@ -1633,8 +1633,10 @@
         #calendarBody > .day-cell:nth-child(14n+13),
         #calendarBody > .day-cell:nth-child(14n+14) { background: var(--bg-e2ebfa); }
         #calendarBody > .day-cell.other-month { background: var(--bg-ffffff); }
-        /* 오늘 테두리 2px 중 1px은 칸 바깥(그림자)으로: 안쪽 폭이 다른 날과 같아야 글자가 꺾이지 않음 */
-        #calendarBody > .day-cell.today { border: 1px solid #3182f6; background: linear-gradient(180deg, var(--bg-e8f3ff) 0%, var(--bg-ffffff) 55%); box-shadow: 0 0 0 1px #3182f6, 0 8px 20px rgba(49,130,246,.25); }
+        /* 오늘 칸 (2026-12-26): 밝은 금색 3px. 3px 중 2px은 칸 바깥(그림자)으로: 안쪽 폭이 다른 날과 같아야 글자가 꺾이지 않음 */
+        :root { --today-line: #f5b800; --today-fill: #fff8dc; --today-glow: rgba(245,184,0,.3); }
+        html[data-screen="night"] { --today-line: #ffd147; --today-fill: #4a3c14; --today-glow: rgba(255,209,71,.3); }
+        #calendarBody > .day-cell.today { border: 1px solid var(--today-line); background: linear-gradient(180deg, var(--today-fill) 0%, var(--bg-ffffff) 55%); box-shadow: 0 0 0 2px var(--today-line), 0 6px 16px var(--today-glow); }
         /* 폰 글자를 크게 써도 '오전'이 '오/전'으로 꺾이지 않게 ('오후(특)'은 괄호 앞에서만 줄바꿈) */
         .mini-badge > span { word-break: keep-all; }
         /* 폰 동시비교: 특근 칸을 한 줄로 ("오후(특)" 대신 "오후" + 제목 옆 "특") */
@@ -1957,7 +1959,7 @@
                     <span><i style="background:var(--night-bg);border-color:var(--night-border)"></i>야간 22~06</span>
                     <span><i style="background:var(--off-bg);border-color:var(--off-border)"></i>휴무</span>
                     <span><i class="help-ot"></i>특근 (1.5배)</span>
-                    <span><i style="background:var(--bg-f5f9ff);border-color:var(--today-color)"></i>오늘</span>
+                    <span><i style="background:var(--today-fill);border-color:var(--today-line)"></i>오늘</span>
                 </div>
                 <ul>
                     <li>빨간 이름은 공휴일·대체휴일이에요 (폰은 근무 칸 아래, PC는 날짜 옆). 폰에서 특근 날은 근무 색 그대로 <b>빨간 테두리와 "특"</b>으로 표시돼요. <b>⚡ 특근</b>, <b>🏖️ 휴무</b>는 직접 바꾼 날이에요.</li>
